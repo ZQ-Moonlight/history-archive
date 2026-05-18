@@ -16,14 +16,7 @@ const libraryUrl = withBase("/library/");
     <meta name="generator" content={Astro.generator} />
     <title>近现代史资料库 | 首页</title>
     <meta name="description" content="近现代史、文革资料与电影技术史的资料整理与阅读入口。" />
-    <meta name="theme-color" content="#efe6d2" />
-    <style is:inline>
-      @font-face {
-        font-family: "Jinghua LaoSong";
-        src: url("/history-archive/fonts/JingHuaLaoSongTi-v2.002.ttf") format("truetype");
-        font-display: swap;
-      }
-    </style>
+    <meta name="theme-color" content="#ebe3cf" />
   </head>
   <body>
     <div class="paper-grain" aria-hidden="true"></div>
@@ -44,52 +37,87 @@ const libraryUrl = withBase("/library/");
 
     <main>
       <section class="hero" aria-labelledby="hero-title">
-        <svg class="wall-lines" viewBox="0 0 1200 520" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 42h1200M0 478h1200" />
-          <path d="M40 80c110 120 150 240 0 360M1160 80c-110 120-150 240 0 360" />
-          <path d="M96 84c110 112 130 238 0 352M1104 84c-110 112-130 238 0 352" />
-          <path d="M184 150c76 66 92 138 0 220M1016 150c-76 66-92 138 0 220" />
+        <svg class="rays" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+          <g>
+            <line x1="100" y1="250" x2="-180" y2="30" />
+            <line x1="100" y1="250" x2="-180" y2="130" />
+            <line x1="100" y1="250" x2="-180" y2="250" />
+            <line x1="100" y1="250" x2="-180" y2="370" />
+            <line x1="100" y1="250" x2="-180" y2="470" />
+            <line x1="900" y1="250" x2="1180" y2="30" />
+            <line x1="900" y1="250" x2="1180" y2="130" />
+            <line x1="900" y1="250" x2="1180" y2="250" />
+            <line x1="900" y1="250" x2="1180" y2="370" />
+            <line x1="900" y1="250" x2="1180" y2="470" />
+          </g>
         </svg>
 
-        <div class="hero-band" aria-hidden="true"></div>
+        <div class="wing-panel">
+          <svg class="wing-ornament wing-ornament--left" viewBox="0 0 200 400" aria-hidden="true">
+            <path d="M100 400 Q120 210 178 42" />
+            <path d="M100 400 Q78 210 22 42" />
+            <path d="M96 345 Q68 322 82 292 Q104 316 106 338" />
+            <path d="M108 323 Q136 298 122 270 Q102 295 98 318" />
+            <path d="M90 285 Q58 260 72 232 Q98 252 102 278" />
+            <path d="M112 268 Q142 242 130 214 Q104 238 100 264" />
+          </svg>
+          <svg class="wing-ornament wing-ornament--right" viewBox="0 0 200 400" aria-hidden="true">
+            <circle cx="100" cy="200" r="82" />
+            <circle cx="100" cy="200" r="58" />
+            <circle cx="100" cy="200" r="18" />
+            <path d="M100 116v40M100 244v40M16 200h40M144 200h40M41 141l29 29M130 230l29 29M159 141l-29 29M70 230l-29 29" />
+          </svg>
 
-        <aside class="side-note side-note--left">
-          <b>前言</b>
-          <p>这里收录近现代史、文革资料与电影技术史相关文档。首页只保留入口、概况和联系信息。</p>
-        </aside>
+          <aside class="wing-copy wing-copy--left">
+            <b>前言</b>
+            <p>这里收录近现代史、文革资料与电影技术史相关文档。首页保留入口、概况和联系信息。</p>
+          </aside>
 
-        <section class="main-poster">
-          <div class="poster-top">HISTORY ARCHIVE</div>
-          <h1 id="hero-title">
-            <span>近现代史</span>
-            <span>资料库</span>
+          <aside class="wing-copy wing-copy--right">
+            <b>说明</b>
+            <p>正文以 Markdown 阅读为主，PDF 用于保存原件。文档会按标题、日期和标签整理。</p>
+          </aside>
+        </div>
+
+        <div class="plaque">
+          <span class="plaque-tag plaque-tag--top">HISTORY ARCHIVE</span>
+          <span class="plaque-tag plaque-tag--left">资料索引</span>
+          <span class="plaque-tag plaque-tag--right">文献阅读</span>
+
+          <div class="scope" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="50,50 38.8,34.5 50,0" />
+            <polygon points="50,50 50,0 61.2,34.5" />
+            <polygon points="50,50 61.2,34.5 97.6,34.5" />
+            <polygon points="50,50 97.6,34.5 68.1,56.4" />
+            <polygon points="50,50 68.1,56.4 79.4,90.5" />
+            <polygon points="50,50 79.4,90.5 50,69.1" />
+            <polygon points="50,50 50,69.1 20.6,90.5" />
+            <polygon points="50,50 20.6,90.5 31.9,56.4" />
+            <polygon points="50,50 31.9,56.4 2.4,34.5" />
+            <polygon points="50,50 2.4,34.5 38.8,34.5" />
+          </svg>
+
+          <h1 id="hero-title" class="monument-title" aria-label="历史资料档案">
+            {"历史资料档案".split("").map((char) => <span>{char}</span>)}
           </h1>
-          <p>资料整理、阅读索引与原件归档</p>
-          <dl>
-            <div>
-              <dt>文档</dt>
-              <dd>{documents.length}</dd>
-            </div>
-            <div>
-              <dt>PDF</dt>
-              <dd>{pdfLibrary.length}</dd>
-            </div>
-          </dl>
-        </section>
 
-        <aside class="side-note side-note--right">
-          <b>说明</b>
-          <p>Markdown 用于正文阅读，PDF 用于保存原件；文档按标题、日期和标签整理。</p>
-        </aside>
+          <p class="plaque-subtitle">近现代史资料整理与阅读</p>
+        </div>
       </section>
 
       <section class="entry-panel" aria-label="入口">
-        <a class="entry-card entry-card--primary" href={libraryUrl}>
+        <a class="entry-card entry-card--red" href={libraryUrl}>
           <span>资料阅读</span>
           <strong>打开资料目录</strong>
           <small>查看 Markdown 文档、PDF 原件和附件</small>
         </a>
-        <a class="entry-card entry-card--secondary" href="#contact">
+        <a class="entry-card entry-card--blue" href="#contact">
           <span>联系</span>
           <strong>联系维护者</strong>
           <small>补充资料、修正信息或提出整理建议</small>
@@ -166,17 +194,16 @@ const libraryUrl = withBase("/library/");
 
 <style>
   :root {
-    --cream: #efe6d2;
+    --cream: #ebe3cf;
+    --cream-strong: #fff8e6;
     --paper: #fff7e8;
-    --paper-deep: #d8c49a;
-    --red: #c71925;
-    --red-dark: #71090f;
-    --red-deep: #4d070b;
-    --gold: #d7a44a;
-    --gold-light: #ffe3a0;
-    --ink: #2b2118;
-    --blue: #17335f;
-    --font-display: "Jinghua LaoSong", "Songti SC", "STSong", "SimSun", serif;
+    --red: #c31f26;
+    --red-dark: #61090c;
+    --gold-light: #fadb86;
+    --gold-dark: #9d6b1b;
+    --navy: #1b325f;
+    --ink: #2b2219;
+    --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
     --font-sans: "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
     --font-mono: "Cascadia Mono", Consolas, monospace;
     color-scheme: light;
@@ -190,10 +217,10 @@ const libraryUrl = withBase("/library/");
     min-height: 100%;
     margin: 0;
     background:
-      linear-gradient(90deg, rgba(43, 33, 24, 0.04) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(43, 33, 24, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 34, 25, 0.04) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(43, 34, 25, 0.035) 1px, transparent 1px),
       var(--cream);
-    background-size: 38px 38px;
+    background-size: 42px 42px;
     color: var(--ink);
     font-family: var(--font-sans);
     overflow-x: hidden;
@@ -206,8 +233,8 @@ const libraryUrl = withBase("/library/");
     inset: 0;
     z-index: 20;
     pointer-events: none;
-    opacity: 0.12;
-    background-image: radial-gradient(rgba(43, 33, 24, 0.22) 0.8px, transparent 0.8px);
+    opacity: 0.15;
+    background-image: radial-gradient(rgba(43, 34, 25, 0.16) 0.8px, transparent 0.8px);
     background-size: 7px 7px;
     mix-blend-mode: multiply;
   }
@@ -217,13 +244,13 @@ const libraryUrl = withBase("/library/");
     top: 0;
     z-index: 30;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 18px;
     min-height: 72px;
     padding: 14px clamp(16px, 4vw, 56px);
-    border-bottom: 3px solid var(--ink);
-    background: rgba(239, 230, 210, 0.94);
+    border-bottom: 4px solid var(--ink);
+    background: rgba(235, 227, 207, 0.94);
     backdrop-filter: blur(10px);
   }
 
@@ -234,213 +261,260 @@ const libraryUrl = withBase("/library/");
     gap: 12px;
   }
 
-  .brand { text-decoration: none; min-width: 0; }
+  .brand { text-decoration: none; }
 
   .brand-mark {
     display: grid;
     place-items: center;
     width: 58px;
     height: 38px;
-    border: 2px solid var(--red);
+    border: 3px solid var(--red);
     color: var(--red);
     font-family: var(--font-display);
+    font-size: 1rem;
     font-weight: 900;
     transform: rotate(-3deg);
   }
 
-  .brand strong {
-    display: block;
+  .brand strong,
+  nav a {
     font-family: var(--font-display);
-    font-size: clamp(1.05rem, 2vw, 1.28rem);
     font-weight: 900;
     letter-spacing: 0.08em;
   }
 
+  .brand strong {
+    display: block;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+  }
+
   .brand small {
     display: block;
-    color: rgba(43, 33, 24, 0.64);
-    font-size: 0.76rem;
+    color: rgba(43, 34, 25, 0.64);
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
   }
 
   nav a {
     border: 2px solid var(--ink);
-    background: var(--paper);
+    background: var(--cream-strong);
     box-shadow: 3px 3px 0 var(--red);
     padding: 7px 12px;
     text-decoration: none;
-    font-weight: 800;
   }
 
   .hero {
     position: relative;
     min-height: calc(100vh - 72px);
     display: grid;
-    grid-template-columns: minmax(160px, 1fr) minmax(360px, 660px) minmax(160px, 1fr);
-    gap: clamp(18px, 3vw, 34px);
-    align-items: center;
+    place-items: center;
     overflow: hidden;
-    padding: clamp(38px, 6vw, 84px) clamp(16px, 5vw, 72px);
+    padding: clamp(44px, 7vw, 96px) clamp(12px, 4vw, 48px);
   }
 
-  .wall-lines {
+  .rays {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    stroke: var(--gold-dark);
+    stroke-width: 1.5;
+    opacity: 0.22;
+  }
+
+  .wing-panel {
+    position: absolute;
+    width: min(94vw, 1440px);
+    min-height: min(70vh, 640px);
+    display: flex;
+    justify-content: space-between;
+    gap: clamp(24px, 5vw, 72px);
+    overflow: hidden;
+    clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
+    background: linear-gradient(135deg, #941418, var(--red-dark));
+    box-shadow: 0 26px 70px rgba(43, 34, 25, 0.32);
+    padding: clamp(34px, 5vw, 72px);
+  }
+
+  .wing-ornament {
+    position: absolute;
+    top: -10%;
+    height: 120%;
+    width: auto;
     fill: none;
-    stroke: rgba(127, 87, 31, 0.32);
-    stroke-width: 2;
+    stroke: var(--gold-light);
+    stroke-width: 1.5;
+    opacity: 0.15;
     pointer-events: none;
   }
 
-  .hero-band {
-    position: absolute;
-    left: 3vw;
-    right: 3vw;
-    min-height: min(66vh, 600px);
-    clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
-    background:
-      linear-gradient(90deg, rgba(112, 8, 13, 0.98), rgba(199, 25, 37, 0.96) 24%, rgba(199, 25, 37, 0.96) 76%, rgba(78, 7, 11, 0.98)),
-      var(--red);
-    box-shadow: 0 28px 70px rgba(43, 33, 24, 0.26);
-  }
+  .wing-ornament--left { left: -5%; }
+  .wing-ornament--right { right: -4%; }
 
-  .main-poster {
+  .wing-copy {
     position: relative;
     z-index: 2;
-    min-height: min(76vw, 650px);
+    width: min(25%, 300px);
+    align-self: center;
+    color: rgba(255, 248, 230, 0.88);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.85;
+    text-shadow: 0 2px 12px rgba(43, 34, 25, 0.45);
+  }
+
+  .wing-copy--right { text-align: right; }
+
+  .wing-copy b {
+    display: inline-block;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(250, 219, 134, 0.6);
+    color: var(--gold-light);
+    font-size: 1.25rem;
+    letter-spacing: 0.16em;
+    padding-bottom: 7px;
+  }
+
+  .wing-copy p { margin: 0; }
+
+  .plaque {
+    position: relative;
+    z-index: 4;
+    width: min(88vw, 660px);
+    aspect-ratio: 1 / 1;
     display: grid;
-    align-content: center;
-    justify-items: center;
-    border: 8px solid var(--gold);
+    place-items: center;
+    border: 8px solid var(--gold-dark);
     outline: 2px solid var(--gold-light);
-    outline-offset: -15px;
+    outline-offset: -14px;
     background:
-      linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
-      radial-gradient(circle at center, rgba(255, 227, 160, 0.16), transparent 58%),
+      linear-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px),
       var(--red);
-    background-size: 14px 14px, 14px 14px, auto, auto;
-    box-shadow: 0 30px 80px rgba(43, 33, 24, 0.5);
-    padding: clamp(34px, 5vw, 64px);
-    text-align: center;
+    background-size: 12px 12px;
+    box-shadow: 0 26px 70px rgba(43, 34, 25, 0.48);
   }
 
-  .main-poster::before {
-    content: "";
+  .plaque-tag {
     position: absolute;
-    inset: 14%;
-    background: linear-gradient(140deg, transparent 0 42%, rgba(255, 227, 160, 0.62) 42% 58%, transparent 58%);
-    opacity: 0.5;
-    pointer-events: none;
-  }
-
-  .poster-top {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    border: 2px solid var(--gold);
+    z-index: 8;
+    border: 2px solid var(--gold-dark);
     background: var(--ink);
     color: var(--gold-light);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 900;
-    letter-spacing: 0.16em;
-    padding: 7px 14px;
+    letter-spacing: 0.12em;
+    padding: 6px 12px;
+  }
+
+  .plaque-tag--top {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
     white-space: nowrap;
   }
 
-  .main-poster h1 {
-    position: relative;
-    z-index: 1;
+  .plaque-tag--left,
+  .plaque-tag--right {
+    top: 50%;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    transform: translateY(-50%);
+    padding: 12px 4px;
+  }
+
+  .plaque-tag--left { left: -22px; }
+  .plaque-tag--right { right: -22px; }
+
+  .scope {
+    position: absolute;
+    inset: 0;
     display: grid;
-    gap: 0.05em;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .scope::before,
+  .scope::after {
+    content: "";
+    position: absolute;
+    background: rgba(250, 219, 134, 0.18);
+  }
+
+  .scope::before { width: 100%; height: 1px; }
+  .scope::after { width: 1px; height: 100%; }
+
+  .scope span {
+    position: absolute;
+    border: 1px solid rgba(250, 219, 134, 0.24);
+    border-radius: 50%;
+  }
+
+  .scope span:nth-child(1) { width: 92%; height: 92%; }
+  .scope span:nth-child(2) { width: 72%; height: 72%; border-style: dashed; }
+  .scope span:nth-child(3) { width: 52%; height: 52%; }
+
+  .star {
+    position: absolute;
+    z-index: 2;
+    width: 84%;
+    height: 84%;
+    filter: drop-shadow(0 18px 24px rgba(43, 34, 25, 0.46));
+  }
+
+  .star polygon:nth-child(odd) { fill: var(--gold-light); }
+  .star polygon:nth-child(even) { fill: var(--gold-dark); }
+
+  .monument-title {
+    position: relative;
+    z-index: 5;
+    width: 82%;
+    height: 82%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
     margin: 0;
-    color: #fff8ec;
+    color: #fffaf0;
     font-family: var(--font-display);
-    font-size: clamp(4.1rem, 10vw, 9.2rem);
-    font-weight: 900;
-    letter-spacing: 0;
-    line-height: 0.98;
-    text-shadow:
-      1px 1px 0 var(--gold),
-      3px 3px 0 #9a6918,
-      7px 7px 0 #60400b,
-      16px 18px 24px rgba(43, 33, 24, 0.58);
-  }
-
-  .main-poster p {
-    position: relative;
-    z-index: 1;
-    margin: 24px 0 0;
-    color: var(--gold-light);
-    font-weight: 900;
-    letter-spacing: 0.16em;
-  }
-
-  .main-poster dl {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    gap: 10px;
-    margin: 24px 0 0;
-  }
-
-  .main-poster dl div {
-    min-width: 88px;
-    border: 2px solid rgba(255, 227, 160, 0.75);
-    background: rgba(43, 33, 24, 0.32);
-    color: var(--paper);
-    padding: 8px 12px;
-  }
-
-  .main-poster dt {
-    font-size: 0.72rem;
-    font-weight: 800;
-  }
-
-  .main-poster dd {
-    margin: 2px 0 0;
-    font-family: var(--font-display);
-    font-size: 1.8rem;
+    font-size: clamp(3rem, 8.5vw, 7rem);
     font-weight: 900;
     line-height: 1;
   }
 
-  .side-note {
-    position: relative;
-    z-index: 2;
-    align-self: center;
-    max-width: 310px;
-    color: var(--paper);
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 1.4vw, 1.18rem);
-    line-height: 1.9;
-    text-shadow: 0 2px 12px rgba(43, 33, 24, 0.48);
+  .monument-title span {
+    display: grid;
+    place-items: center;
+    text-shadow:
+      -1px -1px 0 rgba(255, 255, 255, 0.45),
+      1px 1px 0 var(--gold-dark),
+      2px 2px 0 var(--gold-dark),
+      3px 3px 0 #b07d1c,
+      5px 5px 0 #8a5f10,
+      10px 10px 20px rgba(43, 34, 25, 0.62);
   }
 
-  .side-note--right { justify-self: end; text-align: right; }
-
-  .side-note b {
-    display: inline-block;
-    margin-bottom: 12px;
-    border-bottom: 2px solid rgba(255, 227, 160, 0.72);
+  .plaque-subtitle {
+    position: absolute;
+    z-index: 6;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    margin: 0;
     color: var(--gold-light);
-    font-size: 1.25rem;
+    font-weight: 900;
     letter-spacing: 0.18em;
-    padding-bottom: 6px;
+    text-align: center;
+    text-shadow: 2px 2px 0 var(--gold-dark);
   }
-
-  .side-note p { margin: 0; }
 
   .entry-panel,
   .contact,
   .footer {
-    width: min(100%, 1320px);
+    width: min(100%, 1300px);
     margin: 0 auto;
-    padding-inline: clamp(16px, 5vw, 72px);
+    padding-inline: clamp(16px, 4vw, 56px);
   }
 
   .entry-panel {
@@ -451,41 +525,42 @@ const libraryUrl = withBase("/library/");
   }
 
   .entry-card {
-    min-height: 210px;
+    min-height: 220px;
     display: grid;
     align-content: end;
     gap: 8px;
-    border: 5px solid var(--ink);
-    box-shadow: 8px 8px 0 var(--ink);
-    color: var(--paper);
+    border: 6px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--ink);
+    color: var(--cream-strong);
     padding: 24px;
     text-decoration: none;
     transition: transform 180ms ease, box-shadow 180ms ease;
   }
 
   .entry-card:hover {
-    transform: translate(4px, 4px);
-    box-shadow: 4px 4px 0 var(--ink);
+    transform: translate(5px, 5px);
+    box-shadow: 5px 5px 0 var(--ink);
   }
 
-  .entry-card--primary { background: var(--red); }
-  .entry-card--secondary { background: var(--blue); }
+  .entry-card--red { background: var(--red); }
+  .entry-card--blue { background: var(--navy); }
 
   .entry-card span {
     color: var(--gold-light);
+    font-family: var(--font-mono);
     font-weight: 900;
   }
 
   .entry-card strong {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-size: clamp(1.8rem, 4vw, 3.4rem);
     font-weight: 900;
+    line-height: 1.12;
     letter-spacing: 0.04em;
-    line-height: 1.08;
   }
 
   .entry-card small {
-    color: rgba(255, 247, 232, 0.78);
+    color: rgba(255, 248, 230, 0.78);
     font-weight: 800;
   }
 
@@ -493,9 +568,9 @@ const libraryUrl = withBase("/library/");
 
   .contact-paper {
     position: relative;
-    border: 5px solid var(--ink);
-    background: var(--paper);
-    box-shadow: 0 22px 60px rgba(43, 33, 24, 0.18);
+    border: 6px solid var(--ink);
+    background: #fffdf5;
+    box-shadow: 0 22px 60px rgba(43, 34, 25, 0.24);
     padding: clamp(24px, 5vw, 52px);
   }
 
@@ -503,8 +578,9 @@ const libraryUrl = withBase("/library/");
     content: "";
     position: absolute;
     inset: 12px;
-    border: 2px dashed rgba(43, 33, 24, 0.24);
+    border: 2px dashed var(--ink);
     pointer-events: none;
+    opacity: 0.32;
   }
 
   .contact-head,
@@ -517,7 +593,7 @@ const libraryUrl = withBase("/library/");
   .kicker {
     color: var(--red);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.12em;
   }
@@ -525,15 +601,15 @@ const libraryUrl = withBase("/library/");
   .contact h2 {
     margin: 8px 0;
     font-family: var(--font-display);
-    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-size: clamp(2rem, 5vw, 4.2rem);
     font-weight: 900;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
 
   .contact p {
     max-width: 680px;
     margin: 0 0 32px;
-    color: rgba(43, 33, 24, 0.72);
+    color: rgba(43, 34, 25, 0.68);
     font-weight: 700;
   }
 
@@ -553,7 +629,10 @@ const libraryUrl = withBase("/library/");
 
   .contact-form span {
     color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 900;
+    letter-spacing: 0.1em;
   }
 
   input,
@@ -565,8 +644,8 @@ const libraryUrl = withBase("/library/");
     background: transparent;
     color: var(--ink);
     font: inherit;
-    font-size: 1.05rem;
-    font-weight: 800;
+    font-size: 1.1rem;
+    font-weight: 900;
     padding: 10px 0;
   }
 
@@ -576,12 +655,12 @@ const libraryUrl = withBase("/library/");
     width: fit-content;
     border: 0;
     background: var(--ink);
-    color: var(--paper);
+    color: var(--cream-strong);
     cursor: pointer;
     font-family: var(--font-display);
-    font-size: 1.08rem;
+    font-size: 1.1rem;
     font-weight: 900;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     padding: 14px 26px;
     box-shadow: 5px 5px 0 var(--red);
   }
@@ -603,7 +682,7 @@ const libraryUrl = withBase("/library/");
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    border-top: 4px solid var(--ink);
+    border-top: 5px solid var(--ink);
     padding-top: 24px;
     padding-bottom: 36px;
     font-family: var(--font-mono);
@@ -612,20 +691,9 @@ const libraryUrl = withBase("/library/");
   }
 
   @media (max-width: 1000px) {
-    .hero {
-      grid-template-columns: 1fr;
-      min-height: auto;
-    }
-
-    .hero-band { min-height: 78%; }
-
-    .side-note {
-      max-width: 720px;
-      justify-self: center;
-      text-align: center;
-    }
-
-    .side-note--right { justify-self: center; text-align: center; }
+    .wing-copy { display: none; }
+    .hero { min-height: auto; }
+    .wing-panel { min-height: 430px; }
   }
 
   @media (max-width: 720px) {
@@ -637,13 +705,18 @@ const libraryUrl = withBase("/library/");
 
     nav { flex-wrap: wrap; }
 
-    .main-poster {
-      min-height: 430px;
-      padding-inline: 22px;
+    .plaque {
+      width: min(88vw, 520px);
     }
 
-    .main-poster h1 {
-      font-size: clamp(3.5rem, 18vw, 5.4rem);
+    .monument-title {
+      font-size: clamp(2.8rem, 14vw, 5rem);
+    }
+
+    .plaque-tag--top {
+      max-width: 76%;
+      text-align: center;
+      white-space: normal;
     }
 
     .entry-panel,
