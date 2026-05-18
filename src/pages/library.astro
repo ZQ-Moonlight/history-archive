@@ -1,0 +1,1501 @@
+---
+import { getCollection, render } from "astro:content";
+import { getPdfLibrary } from "../lib/fileLibrary";
+import { withBase } from "../lib/paths";
+
+const documents = await getCollection("documents", ({ data }) => !data.draft);
+const pdfLibrary = await getPdfLibrary();
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+
+const sortedDocuments = documents.sort((a, b) => {
+  const aTime = a.data.pubDate?.valueOf() ?? 0;
+  const bTime = b.data.pubDate?.valueOf() ?? 0;
+  return bTime - aTime || a.id.localeCompare(b.id, "zh-CN");
+});
+
+const records = await Promise.all(
+  sortedDocuments.map(async (entry, index) => {
+    const { Content, headings } = await render(entry);
+    const title = entry.data.title ?? entry.id.split("/").at(-1) ?? "未命名档案";
+    const description = entry.data.description ?? "待补全文献摘要。";
+    const date = entry.data.pubDate ?? entry.data.updatedDate;
+
+    return {
+      Content,
+      headings: headings.filter((heading) => heading.depth > 1 && heading.depth < 4),
+      title,
+      description,
+      tags: entry.data.tags,
+      dateISO: date?.toISOString(),
+      dateLabel: date ? formatDate(date) : "未标日期",
+      fileNo: entry.data.archiveNo ?? `CR-${String(index + 1).padStart(3, "0")}`,
+      classification: entry.data.classification,
+      pdfs: entry.data.pdfs.map((pdf, pdfIndex) => ({
+        ...pdf,
+        href: withBase(pdf.href),
+        label: pdf.label ?? "PDF",
+        fileNo: `${entry.data.archiveNo ?? `CR-${String(index + 1).padStart(3, "0")}`}-P${pdfIndex + 1}`,
+      })),
+      panelId: `record-panel-${index}`,
+      tabId: `record-tab-${index}`,
+      index,
+    };
+  })
+);
+
+const pdfGroups = [...pdfLibrary.reduce((groups, item) => {
+  const items = groups.get(item.group) ?? [];
+  items.push(item);
+  groups.set(item.group, items);
+  return groups;
+}, new Map<string, typeof pdfLibrary>()).entries()];
+
+const timelineImage = withBase("/images/archive/history/deconstruction-timeline.jpg");
+const firstRecord = records[0];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>红色工业资料基地 | 中国近现代史与文革资料分析</title>
+    <meta
+      name="description"
+      content="中国近现代史与文革资料分析文章的独立阅读器，以卷宗目录、油印文献与 PDF 文献柜展示资料。"
+    />
+    <meta name="theme-color" content="#ebe3cf" />
+  </head>
+  <body style={`--timeline-image: url("${timelineImage}")`}>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <header class="site-head">
+      <a class="brand" href={withBase("/")} aria-label="红色工业资料基地首页">
+        <span class="brand-mark">1976</span>
+        <span>
+          <strong>红色工业资料基地</strong>
+          <small>PRC HISTORICAL DOSSIER</small>
+        </span>
+      </a>
+      <div class="telemetry" aria-label="资料状态">
+        <span>{records.length} 份卷宗</span>
+        <span>{pdfLibrary.length} 份 PDF</span>
+        <span data-current-file>{firstRecord?.fileNo ?? "待归档"}</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="exhibit-hero" aria-labelledby="archive-title">
+        <svg class="hero-rays" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+          <g>
+            <line x1="100" y1="250" x2="-160" y2="20" />
+            <line x1="100" y1="250" x2="-180" y2="130" />
+            <line x1="100" y1="250" x2="-180" y2="250" />
+            <line x1="100" y1="250" x2="-180" y2="380" />
+            <line x1="100" y1="250" x2="-160" y2="500" />
+            <line x1="900" y1="250" x2="1160" y2="20" />
+            <line x1="900" y1="250" x2="1180" y2="130" />
+            <line x1="900" y1="250" x2="1180" y2="250" />
+            <line x1="900" y1="250" x2="1180" y2="380" />
+            <line x1="900" y1="250" x2="1160" y2="500" />
+          </g>
+        </svg>
+
+        <div class="wing-panel">
+          <div class="side-copy side-copy--left">
+            <b>前 言</b>
+            <p>以档案为坐标，以文献为电路。此处收录中国近现代史、文革资料与电影技术史札记。</p>
+            <em>ARCHIVE REG. 1958-1981</em>
+          </div>
+
+          <svg class="side-emblem side-emblem--wheat" viewBox="0 0 200 400" aria-hidden="true">
+            <path d="M100 400 Q120 210 178 42" />
+            <path d="M100 400 Q78 210 22 42" />
+            <path d="M96 345 Q68 322 82 292 Q104 316 106 338" />
+            <path d="M108 323 Q136 298 122 270 Q102 295 98 318" />
+            <path d="M90 285 Q58 260 72 232 Q98 252 102 278" />
+            <path d="M112 268 Q142 242 130 214 Q104 238 100 264" />
+          </svg>
+
+          <svg class="side-emblem side-emblem--gear" viewBox="0 0 200 400" aria-hidden="true">
+            <circle cx="100" cy="200" r="82" />
+            <circle cx="100" cy="200" r="58" />
+            <circle cx="100" cy="200" r="18" />
+            <path d="M100 116v40M100 244v40M16 200h40M144 200h40M41 141l29 29M130 230l29 29M159 141l-29 29M70 230l-29 29" />
+          </svg>
+
+          <div class="side-copy side-copy--right">
+            <b>文 献 柜</b>
+            <p>Markdown 为正文，PDF 为原件，图像为证物。编号、日期与标签共同组成检索脉络。</p>
+            <em>ACCESS VERIFIED</em>
+          </div>
+        </div>
+
+        <div class="hero-plaque">
+          <span class="plaque-label plaque-label--top">HISTORICAL MATERIAL READING ROOM</span>
+          <span class="plaque-label plaque-label--left">资料索引</span>
+          <span class="plaque-label plaque-label--right">文献阅读</span>
+
+          <div class="plaque-depth" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <svg class="faceted-star" viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="50,50 38.8,34.5 50,0" />
+            <polygon points="50,50 50,0 61.2,34.5" />
+            <polygon points="50,50 61.2,34.5 97.6,34.5" />
+            <polygon points="50,50 97.6,34.5 68.1,56.4" />
+            <polygon points="50,50 68.1,56.4 79.4,90.5" />
+            <polygon points="50,50 79.4,90.5 50,69.1" />
+            <polygon points="50,50 50,69.1 20.6,90.5" />
+            <polygon points="50,50 20.6,90.5 31.9,56.4" />
+            <polygon points="50,50 31.9,56.4 2.4,34.5" />
+            <polygon points="50,50 2.4,34.5 38.8,34.5" />
+          </svg>
+
+          <h1 id="archive-title" class="monument-title" aria-label="历史资料分析档案站">
+            {"历史资料分析档案站".split("").map((char) => <span>{char}</span>)}
+          </h1>
+
+          <p class="plaque-subtitle">中国近现代史与文革资料分析</p>
+        </div>
+      </section>
+
+      <section class="certificate-strip" aria-label="资料总览">
+        <div class="certificate-inner">
+          <span class="roundel" aria-hidden="true">★</span>
+          <div>
+            <span class="kicker">CATALOG / MIMEOGRAPH / SOURCE FILES</span>
+            <h2>卷宗总览</h2>
+          </div>
+          <dl class="stats">
+            <div>
+              <dt>Markdown</dt>
+              <dd>{records.length}</dd>
+            </div>
+            <div>
+              <dt>PDF</dt>
+              <dd>{pdfLibrary.length}</dd>
+            </div>
+            <div>
+              <dt>Images</dt>
+              <dd>归档附件</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="reading-room" aria-label="卷宗阅读器">
+        <aside class="directory-board">
+          <div class="board-title">
+            <span>卷宗目录</span>
+            <b>CONFIDENTIAL</b>
+          </div>
+
+          <div class="directory-list" role="tablist" aria-label="Markdown 文献目录">
+            {records.map((record) => (
+              <button
+                class:list={["dossier-row", record.index === 0 && "is-active"]}
+                id={record.tabId}
+                type="button"
+                role="tab"
+                aria-selected={record.index === 0 ? "true" : "false"}
+                aria-controls={record.panelId}
+                data-record-tab
+                data-file-no={record.fileNo}
+              >
+                <span class="dossier-row__number">{record.fileNo}</span>
+                <span class="dossier-row__body">
+                  <strong>{record.title}</strong>
+                  <small>{record.description}</small>
+                  <em>{record.dateLabel} / {record.classification}</em>
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        <section class="reader-bay" aria-live="polite">
+          {records.length === 0 && (
+            <div class="empty-state">
+              <h2>暂无卷宗</h2>
+              <p>资料柜尚未收入 Markdown 文献。</p>
+            </div>
+          )}
+
+          {records.map((record) => {
+            const Content = record.Content;
+            return (
+              <article
+                class:list={["reader-document", record.index === 0 && "is-active"]}
+                id={record.panelId}
+                role="tabpanel"
+                aria-labelledby={record.tabId}
+                data-record-panel
+                hidden={record.index !== 0}
+              >
+                <header class="document-head">
+                  <span class="document-stamp">{record.fileNo}</span>
+                  <div>
+                    <span class="kicker">MIMEOGRAPH COPY / ANALYSIS NOTE</span>
+                    <h2>{record.title}</h2>
+                    <p>{record.description}</p>
+                    <div class="document-meta">
+                      <time datetime={record.dateISO}>{record.dateLabel}</time>
+                      <span>{record.classification}</span>
+                      {record.tags.map((tag) => <span>{tag}</span>)}
+                    </div>
+                  </div>
+                </header>
+
+                {record.headings.length > 0 && (
+                  <nav class="document-toc" aria-label={`${record.title} 目录`}>
+                    {record.headings.slice(0, 14).map((heading) => (
+                      <a href={`#${heading.slug}`} class={`depth-${heading.depth}`}>{heading.text}</a>
+                    ))}
+                  </nav>
+                )}
+
+                {record.pdfs.length > 0 && (
+                  <div class="attached-files" aria-label="关联 PDF">
+                    {record.pdfs.map((pdf) => (
+                      <a href={pdf.href} target="_blank" rel="noreferrer">
+                        <span>{pdf.label}</span>
+                        <strong>{pdf.title}</strong>
+                        {pdf.description && <small>{pdf.description}</small>}
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                <div class="prose">
+                  <Content />
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      </section>
+
+      <section class="pdf-cabinet" aria-labelledby="pdf-title">
+        <div class="section-title">
+          <span class="kicker">SOURCE ROOM / PDF CABINET</span>
+          <h2 id="pdf-title">PDF 文献柜</h2>
+        </div>
+
+        {pdfGroups.length === 0 ? (
+          <div class="empty-pdf">
+            <span>PDF</span>
+            <strong>暂未收录 PDF 原件</strong>
+            <small>后续放入 public/files 的 PDF 会自动进入此柜。</small>
+          </div>
+        ) : (
+          <div class="pdf-groups">
+            {pdfGroups.map(([group, items]) => (
+              <section class="pdf-group">
+                <h3>{group}</h3>
+                <div class="pdf-list">
+                  {items.map((item) => (
+                    <a class="pdf-item" href={item.href} target="_blank" rel="noreferrer">
+                      <span class="pdf-item__no">{item.fileNo}</span>
+                      <span class="pdf-item__main">
+                        <strong>{item.title}</strong>
+                        <small>{item.path}</small>
+                      </span>
+                      <span class="pdf-item__meta">
+                        <em>{item.sizeLabel}</em>
+                        <em>{item.updatedLabel}</em>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>红色工业资料基地</strong>
+      <span>© 2026 祝庆 Zhu Qing</span>
+    </footer>
+
+    <script>
+      const tabs = Array.from(document.querySelectorAll("[data-record-tab]"));
+      const panels = Array.from(document.querySelectorAll("[data-record-panel]"));
+      const currentFile = document.querySelector("[data-current-file]");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const activateRecord = (targetIndex) => {
+        tabs.forEach((tab, index) => {
+          const active = index === targetIndex;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", String(active));
+          if (active && currentFile) currentFile.textContent = tab.getAttribute("data-file-no") ?? "";
+        });
+
+        panels.forEach((panel, index) => {
+          const active = index === targetIndex;
+          panel.classList.toggle("is-active", active);
+
+          if (active) {
+            panel.removeAttribute("hidden");
+            if (!reducedMotion) {
+              panel.animate(
+                [
+                  { opacity: 0, transform: "translateY(14px) scale(0.992)" },
+                  { opacity: 1, transform: "translateY(0) scale(1)" },
+                ],
+                { duration: 360, easing: "cubic-bezier(.2,.72,.2,1)" }
+              );
+            }
+            return;
+          }
+
+          panel.setAttribute("hidden", "");
+        });
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+          activateRecord(index);
+          if (window.innerWidth < 980) {
+            document.querySelector(".reader-bay")?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --cream: #ebe3cf;
+    --cream-strong: #f8f1df;
+    --paper: #dacbaa;
+    --red: #c31f26;
+    --red-dark: #6b0d11;
+    --red-deep: #4d090b;
+    --gold-light: #fadb86;
+    --gold: #d89a3e;
+    --gold-dark: #9d6b1b;
+    --navy: #1b325f;
+    --ink: #2b2219;
+    --blueprint: rgba(255, 255, 255, 0.15);
+    --line-dark: rgba(43, 34, 25, 0.22);
+    --line-light: rgba(250, 219, 134, 0.3);
+    --shadow: 0 26px 70px rgba(43, 34, 25, 0.24);
+    --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    color-scheme: light;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background: var(--cream);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    background:
+      linear-gradient(90deg, rgba(43, 34, 25, 0.04) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(43, 34, 25, 0.035) 1px, transparent 1px),
+      var(--cream);
+    background-size: 42px 42px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::selection {
+    background: var(--red);
+    color: #fff;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .paper-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0.18;
+    background-image: radial-gradient(rgba(43, 34, 25, 0.18) 0.8px, transparent 0.8px);
+    background-size: 7px 7px;
+    mix-blend-mode: multiply;
+  }
+
+  .site-head {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 72px;
+    padding: 14px clamp(16px, 4vw, 56px);
+    border-bottom: 4px solid var(--ink);
+    background: rgba(235, 227, 207, 0.92);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 38px;
+    border: 3px solid var(--red);
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    transform: rotate(-3deg);
+  }
+
+  .brand strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 900;
+    letter-spacing: 0.14em;
+  }
+
+  .brand small,
+  .telemetry,
+  .kicker {
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .brand small {
+    display: block;
+    color: rgba(43, 34, 25, 0.62);
+    font-size: 0.7rem;
+  }
+
+  .telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .telemetry span {
+    border: 2px solid var(--ink);
+    background: var(--cream-strong);
+    padding: 5px 8px;
+    box-shadow: 3px 3px 0 var(--red);
+  }
+
+  .exhibit-hero {
+    position: relative;
+    min-height: calc(100vh - 72px);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: clamp(36px, 6vw, 84px) clamp(12px, 4vw, 48px);
+  }
+
+  .hero-rays {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--gold-dark);
+    stroke-width: 1.5;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  .wing-panel {
+    position: absolute;
+    width: min(94vw, 1440px);
+    min-height: min(68vh, 620px);
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    overflow: hidden;
+    clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
+    background:
+      linear-gradient(135deg, rgba(148, 20, 24, 0.95), var(--red-deep)),
+      var(--red-dark);
+    box-shadow: var(--shadow);
+    padding: clamp(28px, 5vw, 72px);
+  }
+
+  .side-copy {
+    position: relative;
+    z-index: 2;
+    width: min(22%, 260px);
+    align-self: center;
+    color: rgba(248, 241, 223, 0.8);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    line-height: 1.78;
+  }
+
+  .side-copy--right {
+    text-align: right;
+  }
+
+  .side-copy b {
+    display: block;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(250, 219, 134, 0.45);
+    color: var(--gold-light);
+    font-size: 1.08rem;
+    letter-spacing: 0.22em;
+    padding-bottom: 8px;
+  }
+
+  .side-copy p {
+    margin: 0;
+  }
+
+  .side-copy em {
+    display: block;
+    margin-top: 18px;
+    color: rgba(250, 219, 134, 0.56);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-style: normal;
+    letter-spacing: 0.12em;
+  }
+
+  .side-emblem {
+    position: absolute;
+    top: -10%;
+    height: 120%;
+    width: auto;
+    fill: none;
+    stroke: var(--gold-light);
+    stroke-width: 1.5;
+    opacity: 0.14;
+    pointer-events: none;
+  }
+
+  .side-emblem--wheat {
+    left: -5%;
+  }
+
+  .side-emblem--gear {
+    right: -4%;
+  }
+
+  .hero-plaque {
+    position: relative;
+    z-index: 4;
+    width: min(88vw, 660px);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    border: 8px solid var(--gold-dark);
+    outline: 2px solid var(--gold-light);
+    outline-offset: -14px;
+    background:
+      linear-gradient(var(--blueprint) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blueprint) 1px, transparent 1px),
+      var(--red);
+    background-size: 12px 12px;
+    box-shadow: 0 26px 70px rgba(43, 34, 25, 0.48);
+  }
+
+  .plaque-label {
+    position: absolute;
+    z-index: 8;
+    border: 2px solid var(--gold-dark);
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    padding: 6px 12px;
+  }
+
+  .plaque-label--top {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+
+  .plaque-label--left,
+  .plaque-label--right {
+    top: 50%;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    transform: translateY(-50%);
+    padding: 12px 4px;
+  }
+
+  .plaque-label--left {
+    left: -22px;
+  }
+
+  .plaque-label--right {
+    right: -22px;
+  }
+
+  .plaque-depth {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .plaque-depth::before,
+  .plaque-depth::after {
+    content: "";
+    position: absolute;
+    background: rgba(250, 219, 134, 0.18);
+  }
+
+  .plaque-depth::before {
+    width: 100%;
+    height: 1px;
+  }
+
+  .plaque-depth::after {
+    width: 1px;
+    height: 100%;
+  }
+
+  .plaque-depth span {
+    position: absolute;
+    border: 1px solid rgba(250, 219, 134, 0.24);
+    border-radius: 50%;
+  }
+
+  .plaque-depth span:nth-child(1) {
+    width: 92%;
+    height: 92%;
+  }
+
+  .plaque-depth span:nth-child(2) {
+    width: 72%;
+    height: 72%;
+    border-style: dashed;
+  }
+
+  .plaque-depth span:nth-child(3) {
+    width: 52%;
+    height: 52%;
+  }
+
+  .faceted-star {
+    position: absolute;
+    z-index: 2;
+    width: 84%;
+    height: 84%;
+    filter: drop-shadow(0 18px 24px rgba(43, 34, 25, 0.46));
+    opacity: 0.95;
+  }
+
+  .faceted-star polygon:nth-child(odd) {
+    fill: var(--gold-light);
+  }
+
+  .faceted-star polygon:nth-child(even) {
+    fill: var(--gold-dark);
+  }
+
+  .monument-title {
+    position: relative;
+    z-index: 5;
+    width: 82%;
+    height: 82%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    margin: 0;
+    color: #fffaf0;
+    font-family: var(--font-display);
+    font-size: clamp(3.1rem, 9vw, 7.6rem);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .monument-title span {
+    display: grid;
+    place-items: center;
+    text-shadow:
+      -1px -1px 0 rgba(255, 255, 255, 0.45),
+      1px 1px 0 var(--gold-dark),
+      2px 2px 0 var(--gold-dark),
+      3px 3px 0 #b07d1c,
+      4px 4px 0 #8a5f10,
+      6px 6px 0 #6b4909,
+      10px 10px 20px rgba(43, 34, 25, 0.62);
+  }
+
+  .plaque-subtitle {
+    position: absolute;
+    z-index: 6;
+    bottom: 24px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: var(--gold-light);
+    font-family: var(--font-sans);
+    font-size: clamp(0.72rem, 2vw, 0.9rem);
+    font-weight: 900;
+    letter-spacing: 0.24em;
+    text-align: center;
+    text-shadow: 2px 2px 0 var(--gold-dark);
+  }
+
+  .certificate-strip,
+  .reading-room,
+  .pdf-cabinet,
+  .site-footer {
+    width: min(100%, 1500px);
+    margin: 0 auto;
+    padding-inline: clamp(16px, 4vw, 56px);
+  }
+
+  .certificate-strip {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+
+  .certificate-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(280px, auto);
+    gap: clamp(18px, 3vw, 36px);
+    align-items: center;
+    border: 6px solid var(--red);
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+    background: var(--cream-strong);
+    box-shadow: var(--shadow);
+    padding: clamp(20px, 3vw, 34px);
+  }
+
+  .roundel {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border: 5px solid var(--gold-light);
+    border-radius: 50%;
+    background: var(--red);
+    color: var(--gold-light);
+    font-size: 2.2rem;
+    box-shadow: 0 8px 0 rgba(43, 34, 25, 0.18);
+  }
+
+  .kicker {
+    display: block;
+    color: var(--red);
+    font-size: 0.7rem;
+    font-weight: 900;
+  }
+
+  .certificate-inner h2,
+  .section-title h2 {
+    margin: 6px 0 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 4vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    line-height: 1.18;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+
+  .stats div {
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    padding: 10px;
+  }
+
+  .stats dt {
+    color: rgba(43, 34, 25, 0.62);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .stats dd {
+    margin: 3px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.4vw, 2rem);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .reading-room {
+    display: grid;
+    grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    padding-bottom: 72px;
+  }
+
+  .directory-board,
+  .reader-document,
+  .empty-state {
+    border: 5px solid var(--ink);
+    background: var(--cream-strong);
+    box-shadow: var(--shadow);
+  }
+
+  .directory-board {
+    position: sticky;
+    top: 94px;
+    overflow: hidden;
+  }
+
+  .board-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    border-bottom: 4px solid var(--ink);
+    background: var(--red);
+    color: var(--cream-strong);
+    padding: 0 14px;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+  }
+
+  .board-title b {
+    border: 1px solid var(--gold-light);
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    padding: 4px 6px;
+  }
+
+  .directory-list {
+    display: grid;
+  }
+
+  .dossier-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 14px;
+    border: 0;
+    border-bottom: 2px solid var(--line-dark);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 16px 14px;
+    text-align: left;
+    transition: background 180ms ease, transform 180ms ease;
+  }
+
+  .dossier-row:hover,
+  .dossier-row.is-active {
+    background: #fff8e6;
+  }
+
+  .dossier-row:hover {
+    transform: translateX(4px);
+  }
+
+  .dossier-row__number {
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+
+  .dossier-row__body {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .dossier-row strong {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    line-height: 1.36;
+    overflow-wrap: anywhere;
+  }
+
+  .dossier-row small {
+    max-height: 0;
+    overflow: hidden;
+    color: rgba(43, 34, 25, 0.68);
+    font-size: 0.82rem;
+    line-height: 1.58;
+    transition: max-height 240ms ease;
+  }
+
+  .dossier-row.is-active small,
+  .dossier-row:hover small {
+    max-height: 120px;
+  }
+
+  .dossier-row em {
+    color: var(--navy);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 800;
+  }
+
+  .reader-bay {
+    min-width: 0;
+  }
+
+  .reader-document {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(18px, 3vw, 38px);
+  }
+
+  .reader-document[hidden] {
+    display: none;
+  }
+
+  .reader-document::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 2px dashed rgba(195, 31, 38, 0.18);
+    pointer-events: none;
+  }
+
+  .document-head {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 126px minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 30px);
+    align-items: start;
+    border-bottom: 4px solid var(--ink);
+    padding-bottom: 26px;
+  }
+
+  .document-stamp {
+    display: grid;
+    place-items: center;
+    min-height: 92px;
+    border: 4px solid var(--red);
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    transform: rotate(-4deg);
+  }
+
+  .document-head h2,
+  .empty-state h2 {
+    margin: 8px 0 10px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.6vw, 3.45rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.18;
+  }
+
+  .document-head p,
+  .empty-state p {
+    margin: 0;
+    color: rgba(43, 34, 25, 0.72);
+    font-size: 1rem;
+    line-height: 1.78;
+  }
+
+  .document-meta,
+  .document-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .document-meta {
+    margin-top: 16px;
+  }
+
+  .document-meta time,
+  .document-meta span,
+  .document-toc a {
+    border: 2px solid var(--line-dark);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 5px 8px;
+  }
+
+  .document-toc {
+    position: relative;
+    z-index: 1;
+    margin: 22px 0 26px;
+  }
+
+  .document-toc a {
+    text-decoration: none;
+    transition: background 180ms ease, border-color 180ms ease;
+  }
+
+  .document-toc a:hover {
+    border-color: var(--red);
+    background: #fff8e6;
+  }
+
+  .document-toc .depth-3 {
+    opacity: 0.82;
+  }
+
+  .attached-files {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .attached-files a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    border: 3px solid var(--ink);
+    background: var(--navy);
+    color: var(--cream-strong);
+    padding: 12px;
+    text-decoration: none;
+  }
+
+  .attached-files span {
+    border: 1px solid var(--gold-light);
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 4px 6px;
+  }
+
+  .attached-files strong,
+  .attached-files small {
+    display: block;
+  }
+
+  .attached-files small {
+    color: rgba(248, 241, 223, 0.72);
+  }
+
+  .prose {
+    position: relative;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, rgba(43, 34, 25, 0.05) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(43, 34, 25, 0.04) 1px, transparent 1px),
+      var(--paper);
+    background-size: 34px 34px;
+    border: 2px solid rgba(43, 34, 25, 0.28);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.18vw, 1.08rem);
+    line-height: 1.94;
+    min-width: 0;
+    padding: clamp(22px, 4vw, 54px);
+  }
+
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    scroll-margin-top: 96px;
+  }
+
+  .prose h1 {
+    margin: 0 0 1.4rem;
+    font-size: clamp(1.85rem, 3.6vw, 3rem);
+  }
+
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    margin: 2.3rem 0 1rem;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose blockquote,
+  .prose table {
+    margin-top: 0;
+    margin-bottom: 1.35rem;
+  }
+
+  .prose a {
+    color: #7a1c14;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .prose strong {
+    color: #120d08;
+    font-weight: 900;
+  }
+
+  .prose blockquote {
+    border-left: 5px solid var(--red);
+    background: rgba(195, 31, 38, 0.08);
+    padding: 14px 18px;
+  }
+
+  .prose img {
+    max-height: 560px;
+    width: auto;
+    margin: 18px auto;
+    border: 3px solid rgba(43, 34, 25, 0.24);
+    filter: sepia(0.12) contrast(1.04);
+  }
+
+  .prose .external-image-card {
+    display: grid;
+    gap: 6px;
+    margin: 18px 0;
+    border: 4px solid var(--ink);
+    background: var(--navy);
+    color: var(--cream-strong);
+    box-shadow: 6px 6px 0 var(--red);
+    padding: 16px;
+    text-decoration: none;
+  }
+
+  .prose .external-image-card strong {
+    color: var(--gold-light);
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+
+  .prose .external-image-card span {
+    color: rgba(255, 248, 230, 0.76);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+  }
+
+  .prose th,
+  .prose td {
+    border: 1px solid rgba(43, 34, 25, 0.32);
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+
+  .prose th {
+    background: rgba(43, 34, 25, 0.12);
+  }
+
+  .pdf-cabinet {
+    padding-bottom: 78px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
+    border-bottom: 5px solid var(--ink);
+    padding-bottom: 14px;
+  }
+
+  .pdf-groups {
+    display: grid;
+    gap: 24px;
+  }
+
+  .pdf-group {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .pdf-group h3 {
+    margin: 0;
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+  }
+
+  .pdf-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pdf-item,
+  .empty-pdf {
+    border: 4px solid var(--ink);
+    background: var(--cream-strong);
+    box-shadow: 6px 6px 0 var(--red);
+  }
+
+  .pdf-item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px;
+    text-decoration: none;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .pdf-item:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--red);
+  }
+
+  .pdf-item__no {
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 900;
+  }
+
+  .pdf-item__main {
+    min-width: 0;
+  }
+
+  .pdf-item strong,
+  .pdf-item small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .pdf-item strong {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 900;
+  }
+
+  .pdf-item small,
+  .pdf-item__meta em,
+  .empty-pdf small {
+    color: rgba(43, 34, 25, 0.64);
+    font-size: 0.78rem;
+    font-style: normal;
+  }
+
+  .pdf-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .pdf-item__meta em {
+    border: 1px solid var(--line-dark);
+    background: var(--paper);
+    padding: 4px 7px;
+  }
+
+  .empty-pdf {
+    display: grid;
+    gap: 6px;
+    padding: 22px;
+  }
+
+  .empty-pdf span {
+    width: fit-content;
+    border: 3px solid var(--red);
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 3px 8px;
+    transform: rotate(-4deg);
+  }
+
+  .empty-pdf strong {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 900;
+  }
+
+  .site-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 5px solid var(--ink);
+    padding-top: 24px;
+    padding-bottom: 36px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 1120px) {
+    .side-copy {
+      display: none;
+    }
+
+    .reading-room,
+    .command-deck {
+      grid-template-columns: 1fr;
+    }
+
+    .directory-board {
+      position: static;
+    }
+
+    .directory-list {
+      max-height: 50vh;
+      overflow: auto;
+    }
+
+    .certificate-inner,
+    .pdf-group {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .site-head,
+    .site-footer {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .telemetry {
+      justify-content: flex-start;
+    }
+
+    .exhibit-hero {
+      min-height: auto;
+      padding-top: 44px;
+      padding-bottom: 58px;
+    }
+
+    .wing-panel {
+      min-height: 420px;
+    }
+
+    .hero-plaque {
+      width: min(88vw, 520px);
+    }
+
+    .monument-title {
+      font-size: clamp(2.7rem, 14vw, 4.9rem);
+    }
+
+    .plaque-label--top {
+      font-size: 0.58rem;
+      max-width: 76%;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .plaque-label--left {
+      left: -16px;
+    }
+
+    .plaque-label--right {
+      right: -16px;
+    }
+
+    .certificate-inner,
+    .document-head,
+    .dossier-row,
+    .pdf-item {
+      grid-template-columns: 1fr;
+    }
+
+    .stats {
+      grid-template-columns: 1fr;
+    }
+
+    .document-stamp {
+      width: min(100%, 150px);
+    }
+
+    .pdf-item__meta {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>

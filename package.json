@@ -1,0 +1,16 @@
+{
+  "name": "zq-history-archive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node scripts/serve-preview.mjs",
+    "astro:dev": "node scripts/run-astro.mjs dev --host 127.0.0.1 --port 4323",
+    "build": "node scripts/run-astro.mjs build",
+    "preview": "node scripts/run-astro.mjs preview --host 127.0.0.1 --port 4323",
+    "serve": "node scripts/serve-preview.mjs"
+  },
+  "dependencies": {
+    "astro": "^6.3.3"
+  }
+}
