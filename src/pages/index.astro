@@ -14,128 +14,125 @@ const libraryUrl = withBase("/library/");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <title>红色工业资料基地 | 首页</title>
-    <meta name="description" content="中国近现代史与文革资料分析站点首页，通往全屏资料库与通讯电报。" />
-    <meta name="theme-color" content="#ebe3cf" />
+    <title>近现代史资料库 | 首页</title>
+    <meta name="description" content="近现代史、文革资料与电影技术史的资料整理与阅读入口。" />
+    <meta name="theme-color" content="#efe6d2" />
+    <style is:inline>
+      @font-face {
+        font-family: "Jinghua LaoSong";
+        src: url("/history-archive/fonts/JingHuaLaoSongTi-v2.002.ttf") format("truetype");
+        font-display: swap;
+      }
+    </style>
   </head>
   <body>
-    <div class="grain" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
 
     <header class="topbar">
       <a class="brand" href={withBase("/")}>
-        <span>1976</span>
-        <strong>红色工业资料基地</strong>
+        <span class="brand-mark">史料</span>
+        <span>
+          <strong>近现代史资料库</strong>
+          <small>资料整理与阅读</small>
+        </span>
       </a>
       <nav aria-label="主导航">
-        <a href={libraryUrl}>进入资料库</a>
-        <a href="#telegram">发送电报</a>
+        <a href={libraryUrl}>资料目录</a>
+        <a href="#contact">联系</a>
       </nav>
     </header>
 
     <main>
       <section class="hero" aria-labelledby="hero-title">
-        <svg class="rays" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-          <g>
-            <line x1="100" y1="250" x2="-180" y2="30" />
-            <line x1="100" y1="250" x2="-180" y2="160" />
-            <line x1="100" y1="250" x2="-180" y2="340" />
-            <line x1="900" y1="250" x2="1180" y2="30" />
-            <line x1="900" y1="250" x2="1180" y2="160" />
-            <line x1="900" y1="250" x2="1180" y2="340" />
-          </g>
+        <svg class="wall-lines" viewBox="0 0 1200 520" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 42h1200M0 478h1200" />
+          <path d="M40 80c110 120 150 240 0 360M1160 80c-110 120-150 240 0 360" />
+          <path d="M96 84c110 112 130 238 0 352M1104 84c-110 112-130 238 0 352" />
+          <path d="M184 150c76 66 92 138 0 220M1016 150c-76 66-92 138 0 220" />
         </svg>
 
-        <div class="wing-panel">
-          <div class="wing-copy">
-            <b>前 言</b>
-            <p>这里是近现代史、文革资料与电影技术史札记的信号站。首页只负责气氛、入口与通讯。</p>
-          </div>
-          <div class="wing-copy wing-copy--right">
-            <b>资料概况</b>
-            <p>{documents.length} 份 Markdown 卷宗，{pdfLibrary.length} 份 PDF 原件。资料库已独立全屏展示。</p>
-          </div>
-        </div>
+        <div class="hero-band" aria-hidden="true"></div>
 
-        <div class="plaque">
-          <span class="plaque-tag plaque-tag--top">HISTORICAL MATERIAL SIGNAL ROOM</span>
-          <span class="plaque-tag plaque-tag--left">档案</span>
-          <span class="plaque-tag plaque-tag--right">电报</span>
+        <aside class="side-note side-note--left">
+          <b>前言</b>
+          <p>这里收录近现代史、文革资料与电影技术史相关文档。首页只保留入口、概况和联系信息。</p>
+        </aside>
 
-          <div class="scope" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-
-          <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
-            <polygon points="50,50 38.8,34.5 50,0" />
-            <polygon points="50,50 50,0 61.2,34.5" />
-            <polygon points="50,50 61.2,34.5 97.6,34.5" />
-            <polygon points="50,50 97.6,34.5 68.1,56.4" />
-            <polygon points="50,50 68.1,56.4 79.4,90.5" />
-            <polygon points="50,50 79.4,90.5 50,69.1" />
-            <polygon points="50,50 50,69.1 20.6,90.5" />
-            <polygon points="50,50 20.6,90.5 31.9,56.4" />
-            <polygon points="50,50 31.9,56.4 2.4,34.5" />
-            <polygon points="50,50 2.4,34.5 38.8,34.5" />
-          </svg>
-
-          <h1 id="hero-title" class="monument-title" aria-label="历史资料信号站">
-            {"历史资料信号站".split("").map((char) => <span>{char}</span>)}
+        <section class="main-poster">
+          <div class="poster-top">HISTORY ARCHIVE</div>
+          <h1 id="hero-title">
+            <span>近现代史</span>
+            <span>资料库</span>
           </h1>
-          <p>中国近现代史与文革资料分析</p>
-        </div>
+          <p>资料整理、阅读索引与原件归档</p>
+          <dl>
+            <div>
+              <dt>文档</dt>
+              <dd>{documents.length}</dd>
+            </div>
+            <div>
+              <dt>PDF</dt>
+              <dd>{pdfLibrary.length}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <aside class="side-note side-note--right">
+          <b>说明</b>
+          <p>Markdown 用于正文阅读，PDF 用于保存原件；文档按标题、日期和标签整理。</p>
+        </aside>
       </section>
 
-      <section class="entry-panel" aria-label="功能入口">
-        <a class="poster poster--red" href={libraryUrl}>
-          <span>NO.01</span>
-          <strong>进入全屏资料库</strong>
-          <small>卷宗目录 / Markdown 阅读 / PDF 文献柜</small>
+      <section class="entry-panel" aria-label="入口">
+        <a class="entry-card entry-card--primary" href={libraryUrl}>
+          <span>资料阅读</span>
+          <strong>打开资料目录</strong>
+          <small>查看 Markdown 文档、PDF 原件和附件</small>
         </a>
-        <a class="poster poster--blue" href="#telegram">
-          <span>NO.02</span>
-          <strong>发送通讯电报</strong>
-          <small>自动生成邮件草稿，并留下本地回执</small>
+        <a class="entry-card entry-card--secondary" href="#contact">
+          <span>联系</span>
+          <strong>联系维护者</strong>
+          <small>补充资料、修正信息或提出整理建议</small>
         </a>
       </section>
 
-      <section class="telegram" id="telegram" aria-labelledby="telegram-title">
-        <div class="telegram-paper">
-          <span class="stamp">特急电报</span>
-          <div class="telegram-head">
-            <span class="kicker">COMMUNICATION TELEGRAM</span>
-            <h2 id="telegram-title">发送通讯电报</h2>
-            <p>静态网站没有后端，所以这里会把你的内容整理成邮件草稿，调用本机邮件客户端发送。</p>
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="contact-paper">
+          <div class="contact-head">
+            <span class="kicker">CONTACT</span>
+            <h2 id="contact-title">联系维护者</h2>
+            <p>这个静态站点没有后台。提交后会在本机生成一封邮件草稿，你可以检查后再发送。</p>
           </div>
 
-          <form class="telegram-form" data-telegram-form>
+          <form class="contact-form" data-contact-form>
             <label>
-              <span>建设者代号 / NAME</span>
-              <input name="name" type="text" placeholder="填写你的称呼" required />
+              <span>称呼</span>
+              <input name="name" type="text" placeholder="你的称呼" required />
             </label>
             <label>
-              <span>电报频段 / EMAIL</span>
-              <input name="email" type="email" placeholder="填写回传地址" required />
+              <span>邮箱</span>
+              <input name="email" type="email" placeholder="用于回复的邮箱" required />
             </label>
             <label class="wide">
-              <span>任务指示 / MESSAGE</span>
-              <textarea name="message" rows="4" placeholder="简述建设意图及工程细节..." required></textarea>
+              <span>留言</span>
+              <textarea name="message" rows="4" placeholder="写下资料线索、修正建议或其他说明" required></textarea>
             </label>
-            <button type="submit">确认发送</button>
+            <button type="submit">生成邮件</button>
           </form>
 
-          <output class="receipt" data-telegram-receipt aria-live="polite"></output>
+          <output class="receipt" data-contact-receipt aria-live="polite"></output>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <span>© 2026 祝庆 Zhu Qing</span>
-      <a href={libraryUrl}>资料库</a>
+      <span>匿名资料整理站</span>
+      <a href={libraryUrl}>资料目录</a>
     </footer>
 
     <script>
-      const form = document.querySelector("[data-telegram-form]");
-      const receipt = document.querySelector("[data-telegram-receipt]");
+      const form = document.querySelector("[data-contact-form]");
+      const receipt = document.querySelector("[data-contact-receipt]");
       const targetEmail = "zq_eugene@qq.com";
 
       form?.addEventListener("submit", (event) => {
@@ -146,20 +143,20 @@ const libraryUrl = withBase("/library/");
         const message = String(data.get("message") ?? "").trim();
 
         if (!name || !email || !message) {
-          if (receipt) receipt.textContent = "电报未能发出：请补全代号、频段和任务指示。";
+          if (receipt) receipt.textContent = "请补全称呼、邮箱和留言。";
           return;
         }
 
-        const subject = `历史资料基地通讯：${name}`;
-        const body = [`建设者代号：${name}`, `回传频段：${email}`, "", "任务指示：", message].join("\n");
+        const subject = `资料库联系：${name}`;
+        const body = [`称呼：${name}`, `邮箱：${email}`, "", "留言：", message].join("\n");
         const mailto = `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
         try {
-          localStorage.setItem("history-archive-last-telegram", JSON.stringify({ name, email, message, time: new Date().toISOString() }));
+          localStorage.setItem("history-archive-last-contact", JSON.stringify({ name, email, message, time: new Date().toISOString() }));
         } catch {}
 
         if (receipt) {
-          receipt.innerHTML = `<strong>电报已装填。</strong><span>若邮件客户端没有自动弹出，请手动发送至 ${targetEmail}。</span>`;
+          receipt.innerHTML = `<strong>邮件草稿已生成。</strong><span>如果邮件客户端没有自动打开，请手动发送至 ${targetEmail}。</span>`;
         }
         window.location.href = mailto;
       });
@@ -169,15 +166,17 @@ const libraryUrl = withBase("/library/");
 
 <style>
   :root {
-    --cream: #ebe3cf;
-    --cream-strong: #fff8e6;
-    --red: #c31f26;
-    --red-dark: #61090c;
-    --gold-light: #fadb86;
-    --gold-dark: #9d6b1b;
-    --navy: #1b325f;
-    --ink: #2b2219;
-    --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --cream: #efe6d2;
+    --paper: #fff7e8;
+    --paper-deep: #d8c49a;
+    --red: #c71925;
+    --red-dark: #71090f;
+    --red-deep: #4d070b;
+    --gold: #d7a44a;
+    --gold-light: #ffe3a0;
+    --ink: #2b2118;
+    --blue: #17335f;
+    --font-display: "Jinghua LaoSong", "Songti SC", "STSong", "SimSun", serif;
     --font-sans: "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
     --font-mono: "Cascadia Mono", Consolas, monospace;
     color-scheme: light;
@@ -191,10 +190,10 @@ const libraryUrl = withBase("/library/");
     min-height: 100%;
     margin: 0;
     background:
-      linear-gradient(90deg, rgba(43, 34, 25, 0.04) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(43, 34, 25, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 33, 24, 0.04) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(43, 33, 24, 0.035) 1px, transparent 1px),
       var(--cream);
-    background-size: 42px 42px;
+    background-size: 38px 38px;
     color: var(--ink);
     font-family: var(--font-sans);
     overflow-x: hidden;
@@ -202,13 +201,13 @@ const libraryUrl = withBase("/library/");
 
   a { color: inherit; }
 
-  .grain {
+  .paper-grain {
     position: fixed;
     inset: 0;
     z-index: 20;
     pointer-events: none;
-    opacity: 0.16;
-    background-image: radial-gradient(rgba(43, 34, 25, 0.16) 0.8px, transparent 0.8px);
+    opacity: 0.12;
+    background-image: radial-gradient(rgba(43, 33, 24, 0.22) 0.8px, transparent 0.8px);
     background-size: 7px 7px;
     mix-blend-mode: multiply;
   }
@@ -218,13 +217,14 @@ const libraryUrl = withBase("/library/");
     top: 0;
     z-index: 30;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 18px;
     min-height: 72px;
     padding: 14px clamp(16px, 4vw, 56px);
-    border-bottom: 4px solid var(--ink);
-    background: rgba(235, 227, 207, 0.94);
+    border-bottom: 3px solid var(--ink);
+    background: rgba(239, 230, 210, 0.94);
+    backdrop-filter: blur(10px);
   }
 
   .brand,
@@ -234,209 +234,213 @@ const libraryUrl = withBase("/library/");
     gap: 12px;
   }
 
-  .brand {
-    text-decoration: none;
-  }
+  .brand { text-decoration: none; min-width: 0; }
 
-  .brand span {
+  .brand-mark {
     display: grid;
     place-items: center;
     width: 58px;
     height: 38px;
-    border: 3px solid var(--red);
+    border: 2px solid var(--red);
     color: var(--red);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-family: var(--font-display);
     font-weight: 900;
     transform: rotate(-3deg);
   }
 
-  .brand strong,
-  nav a {
+  .brand strong {
+    display: block;
     font-family: var(--font-display);
+    font-size: clamp(1.05rem, 2vw, 1.28rem);
     font-weight: 900;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
+  }
+
+  .brand small {
+    display: block;
+    color: rgba(43, 33, 24, 0.64);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
   }
 
   nav a {
     border: 2px solid var(--ink);
-    background: var(--cream-strong);
+    background: var(--paper);
     box-shadow: 3px 3px 0 var(--red);
-    padding: 7px 10px;
+    padding: 7px 12px;
     text-decoration: none;
+    font-weight: 800;
   }
 
   .hero {
     position: relative;
     min-height: calc(100vh - 72px);
     display: grid;
-    place-items: center;
+    grid-template-columns: minmax(160px, 1fr) minmax(360px, 660px) minmax(160px, 1fr);
+    gap: clamp(18px, 3vw, 34px);
+    align-items: center;
     overflow: hidden;
-    padding: clamp(36px, 6vw, 84px) clamp(12px, 4vw, 48px);
+    padding: clamp(38px, 6vw, 84px) clamp(16px, 5vw, 72px);
   }
 
-  .rays {
+  .wall-lines {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    stroke: var(--gold-dark);
-    stroke-width: 1.5;
-    opacity: 0.22;
+    fill: none;
+    stroke: rgba(127, 87, 31, 0.32);
+    stroke-width: 2;
+    pointer-events: none;
   }
 
-  .wing-panel {
+  .hero-band {
     position: absolute;
-    width: min(94vw, 1440px);
-    min-height: min(68vh, 620px);
-    display: flex;
-    justify-content: space-between;
-    overflow: hidden;
+    left: 3vw;
+    right: 3vw;
+    min-height: min(66vh, 600px);
     clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
-    background: linear-gradient(135deg, #941418, var(--red-dark));
-    box-shadow: 0 26px 70px rgba(43, 34, 25, 0.32);
-    padding: clamp(30px, 5vw, 72px);
-  }
-
-  .wing-copy {
-    width: min(24%, 280px);
-    align-self: center;
-    color: rgba(255, 248, 230, 0.82);
-    font-family: var(--font-display);
-    line-height: 1.8;
-  }
-
-  .wing-copy--right { text-align: right; }
-
-  .wing-copy b {
-    display: block;
-    margin-bottom: 12px;
-    border-bottom: 1px solid rgba(250, 219, 134, 0.5);
-    color: var(--gold-light);
-    letter-spacing: 0.22em;
-    padding-bottom: 8px;
-  }
-
-  .plaque {
-    position: relative;
-    z-index: 4;
-    width: min(88vw, 660px);
-    aspect-ratio: 1 / 1;
-    display: grid;
-    place-items: center;
-    border: 8px solid var(--gold-dark);
-    outline: 2px solid var(--gold-light);
-    outline-offset: -14px;
     background:
-      linear-gradient(rgba(255,255,255,.15) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(112, 8, 13, 0.98), rgba(199, 25, 37, 0.96) 24%, rgba(199, 25, 37, 0.96) 76%, rgba(78, 7, 11, 0.98)),
       var(--red);
-    background-size: 12px 12px;
-    box-shadow: 0 26px 70px rgba(43, 34, 25, 0.48);
+    box-shadow: 0 28px 70px rgba(43, 33, 24, 0.26);
   }
 
-  .plaque-tag {
-    position: absolute;
-    z-index: 8;
-    border: 2px solid var(--gold-dark);
-    background: var(--ink);
-    color: var(--gold-light);
-    font-family: var(--font-display);
-    font-size: 0.76rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    padding: 6px 12px;
-  }
-
-  .plaque-tag--top { top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
-  .plaque-tag--left,
-  .plaque-tag--right {
-    top: 50%;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    transform: translateY(-50%);
-    padding: 12px 4px;
-  }
-  .plaque-tag--left { left: -22px; }
-  .plaque-tag--right { right: -22px; }
-
-  .scope {
-    position: absolute;
-    inset: 0;
+  .main-poster {
+    position: relative;
+    z-index: 2;
+    min-height: min(76vw, 650px);
     display: grid;
-    place-items: center;
-    overflow: hidden;
+    align-content: center;
+    justify-items: center;
+    border: 8px solid var(--gold);
+    outline: 2px solid var(--gold-light);
+    outline-offset: -15px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      radial-gradient(circle at center, rgba(255, 227, 160, 0.16), transparent 58%),
+      var(--red);
+    background-size: 14px 14px, 14px 14px, auto, auto;
+    box-shadow: 0 30px 80px rgba(43, 33, 24, 0.5);
+    padding: clamp(34px, 5vw, 64px);
+    text-align: center;
   }
 
-  .scope::before,
-  .scope::after {
+  .main-poster::before {
     content: "";
     position: absolute;
-    background: rgba(250, 219, 134, 0.18);
+    inset: 14%;
+    background: linear-gradient(140deg, transparent 0 42%, rgba(255, 227, 160, 0.62) 42% 58%, transparent 58%);
+    opacity: 0.5;
+    pointer-events: none;
   }
 
-  .scope::before { width: 100%; height: 1px; }
-  .scope::after { width: 1px; height: 100%; }
-  .scope span { position: absolute; border: 1px solid rgba(250, 219, 134, 0.24); border-radius: 50%; }
-  .scope span:nth-child(1) { width: 92%; height: 92%; }
-  .scope span:nth-child(2) { width: 72%; height: 72%; border-style: dashed; }
-  .scope span:nth-child(3) { width: 52%; height: 52%; }
-
-  .star {
+  .poster-top {
     position: absolute;
-    width: 84%;
-    height: 84%;
-    filter: drop-shadow(0 18px 24px rgba(43, 34, 25, 0.46));
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--gold);
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    padding: 7px 14px;
+    white-space: nowrap;
   }
 
-  .star polygon:nth-child(odd) { fill: var(--gold-light); }
-  .star polygon:nth-child(even) { fill: var(--gold-dark); }
-
-  .monument-title {
+  .main-poster h1 {
     position: relative;
-    z-index: 5;
-    width: 82%;
-    height: 82%;
+    z-index: 1;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    gap: 0.05em;
     margin: 0;
-    color: #fffaf0;
+    color: #fff8ec;
     font-family: var(--font-display);
-    font-size: clamp(3rem, 8.5vw, 7rem);
+    font-size: clamp(4.1rem, 10vw, 9.2rem);
+    font-weight: 900;
+    letter-spacing: 0;
+    line-height: 0.98;
+    text-shadow:
+      1px 1px 0 var(--gold),
+      3px 3px 0 #9a6918,
+      7px 7px 0 #60400b,
+      16px 18px 24px rgba(43, 33, 24, 0.58);
+  }
+
+  .main-poster p {
+    position: relative;
+    z-index: 1;
+    margin: 24px 0 0;
+    color: var(--gold-light);
+    font-weight: 900;
+    letter-spacing: 0.16em;
+  }
+
+  .main-poster dl {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 10px;
+    margin: 24px 0 0;
+  }
+
+  .main-poster dl div {
+    min-width: 88px;
+    border: 2px solid rgba(255, 227, 160, 0.75);
+    background: rgba(43, 33, 24, 0.32);
+    color: var(--paper);
+    padding: 8px 12px;
+  }
+
+  .main-poster dt {
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .main-poster dd {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-size: 1.8rem;
     font-weight: 900;
     line-height: 1;
   }
 
-  .monument-title span {
-    display: grid;
-    place-items: center;
-    text-shadow:
-      -1px -1px 0 rgba(255,255,255,.45),
-      1px 1px 0 var(--gold-dark),
-      2px 2px 0 var(--gold-dark),
-      3px 3px 0 #b07d1c,
-      5px 5px 0 #8a5f10,
-      10px 10px 20px rgba(43,34,25,.62);
+  .side-note {
+    position: relative;
+    z-index: 2;
+    align-self: center;
+    max-width: 310px;
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.4vw, 1.18rem);
+    line-height: 1.9;
+    text-shadow: 0 2px 12px rgba(43, 33, 24, 0.48);
   }
 
-  .plaque p {
-    position: absolute;
-    z-index: 6;
-    bottom: 24px;
-    margin: 0;
+  .side-note--right { justify-self: end; text-align: right; }
+
+  .side-note b {
+    display: inline-block;
+    margin-bottom: 12px;
+    border-bottom: 2px solid rgba(255, 227, 160, 0.72);
     color: var(--gold-light);
-    font-weight: 900;
-    letter-spacing: 0.24em;
-    text-shadow: 2px 2px 0 var(--gold-dark);
+    font-size: 1.25rem;
+    letter-spacing: 0.18em;
+    padding-bottom: 6px;
   }
+
+  .side-note p { margin: 0; }
 
   .entry-panel,
-  .telegram,
+  .contact,
   .footer {
-    width: min(100%, 1300px);
+    width: min(100%, 1320px);
     margin: 0 auto;
-    padding-inline: clamp(16px, 4vw, 56px);
+    padding-inline: clamp(16px, 5vw, 72px);
   }
 
   .entry-panel {
@@ -446,66 +450,65 @@ const libraryUrl = withBase("/library/");
     padding-bottom: 72px;
   }
 
-  .poster {
-    min-height: 240px;
+  .entry-card {
+    min-height: 210px;
     display: grid;
     align-content: end;
     gap: 8px;
-    border: 6px solid var(--ink);
-    box-shadow: 10px 10px 0 var(--ink);
-    color: var(--cream-strong);
+    border: 5px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    color: var(--paper);
     padding: 24px;
     text-decoration: none;
     transition: transform 180ms ease, box-shadow 180ms ease;
   }
 
-  .poster:hover {
-    transform: translate(5px, 5px);
-    box-shadow: 5px 5px 0 var(--ink);
+  .entry-card:hover {
+    transform: translate(4px, 4px);
+    box-shadow: 4px 4px 0 var(--ink);
   }
 
-  .poster--red { background: var(--red); }
-  .poster--blue { background: var(--navy); }
-  .poster span { color: var(--gold-light); font-family: var(--font-mono); font-weight: 900; }
-  .poster strong { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3.4rem); font-weight: 900; line-height: 1.12; letter-spacing: .08em; }
-  .poster small { color: rgba(255, 248, 230, .78); font-weight: 800; }
+  .entry-card--primary { background: var(--red); }
+  .entry-card--secondary { background: var(--blue); }
 
-  .telegram {
-    padding-bottom: 84px;
+  .entry-card span {
+    color: var(--gold-light);
+    font-weight: 900;
   }
 
-  .telegram-paper {
+  .entry-card strong {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.08;
+  }
+
+  .entry-card small {
+    color: rgba(255, 247, 232, 0.78);
+    font-weight: 800;
+  }
+
+  .contact { padding-bottom: 84px; }
+
+  .contact-paper {
     position: relative;
-    border: 6px solid var(--ink);
-    background: #fffdf5;
-    box-shadow: 0 22px 60px rgba(43,34,25,.24);
+    border: 5px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 0 22px 60px rgba(43, 33, 24, 0.18);
     padding: clamp(24px, 5vw, 52px);
   }
 
-  .telegram-paper::before {
+  .contact-paper::before {
     content: "";
     position: absolute;
     inset: 12px;
-    border: 2px dashed var(--ink);
+    border: 2px dashed rgba(43, 33, 24, 0.24);
     pointer-events: none;
-    opacity: .42;
   }
 
-  .stamp {
-    position: absolute;
-    top: 24px;
-    right: 28px;
-    border: 3px dashed var(--red);
-    color: var(--red);
-    font-family: var(--font-display);
-    font-weight: 900;
-    letter-spacing: .18em;
-    padding: 12px;
-    transform: rotate(8deg);
-  }
-
-  .telegram-head,
-  .telegram-form,
+  .contact-head,
+  .contact-form,
   .receipt {
     position: relative;
     z-index: 1;
@@ -514,48 +517,43 @@ const libraryUrl = withBase("/library/");
   .kicker {
     color: var(--red);
     font-family: var(--font-mono);
-    font-size: .72rem;
+    font-size: 0.74rem;
     font-weight: 900;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
   }
 
-  .telegram h2 {
+  .contact h2 {
     margin: 8px 0;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 4.2rem);
+    font-size: clamp(2.2rem, 5vw, 4rem);
     font-weight: 900;
-    letter-spacing: .16em;
+    letter-spacing: 0.06em;
   }
 
-  .telegram p {
+  .contact p {
     max-width: 680px;
     margin: 0 0 32px;
-    color: rgba(43,34,25,.68);
+    color: rgba(43, 33, 24, 0.72);
     font-weight: 700;
   }
 
-  .telegram-form {
+  .contact-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
   }
 
-  .telegram-form label,
-  .telegram-form .wide {
+  .contact-form label,
+  .contact-form .wide {
     display: grid;
     gap: 7px;
   }
 
-  .telegram-form .wide {
-    grid-column: 1 / -1;
-  }
+  .contact-form .wide { grid-column: 1 / -1; }
 
-  .telegram-form span {
+  .contact-form span {
     color: var(--red);
-    font-family: var(--font-mono);
-    font-size: .72rem;
     font-weight: 900;
-    letter-spacing: .1em;
   }
 
   input,
@@ -567,8 +565,8 @@ const libraryUrl = withBase("/library/");
     background: transparent;
     color: var(--ink);
     font: inherit;
-    font-size: 1.1rem;
-    font-weight: 900;
+    font-size: 1.05rem;
+    font-weight: 800;
     padding: 10px 0;
   }
 
@@ -578,12 +576,12 @@ const libraryUrl = withBase("/library/");
     width: fit-content;
     border: 0;
     background: var(--ink);
-    color: var(--cream-strong);
+    color: var(--paper);
     cursor: pointer;
     font-family: var(--font-display);
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     font-weight: 900;
-    letter-spacing: .16em;
+    letter-spacing: 0.08em;
     padding: 14px 26px;
     box-shadow: 5px 5px 0 var(--red);
   }
@@ -605,34 +603,61 @@ const libraryUrl = withBase("/library/");
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    border-top: 5px solid var(--ink);
+    border-top: 4px solid var(--ink);
     padding-top: 24px;
     padding-bottom: 36px;
     font-family: var(--font-mono);
-    font-size: .78rem;
+    font-size: 0.78rem;
     font-weight: 900;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1000px) {
+    .hero {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+
+    .hero-band { min-height: 78%; }
+
+    .side-note {
+      max-width: 720px;
+      justify-self: center;
+      text-align: center;
+    }
+
+    .side-note--right { justify-self: center; text-align: center; }
+  }
+
+  @media (max-width: 720px) {
     .topbar,
-    .footer { align-items: flex-start; flex-direction: column; }
+    .footer {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
     nav { flex-wrap: wrap; }
-    .wing-copy { display: none; }
+
+    .main-poster {
+      min-height: 430px;
+      padding-inline: 22px;
+    }
+
+    .main-poster h1 {
+      font-size: clamp(3.5rem, 18vw, 5.4rem);
+    }
+
     .entry-panel,
-    .telegram-form { grid-template-columns: 1fr; }
-    .hero { min-height: auto; }
-    .wing-panel { min-height: 430px; }
-    .monument-title { font-size: clamp(2.8rem, 14vw, 5rem); }
-    .plaque-tag--top { max-width: 76%; white-space: normal; text-align: center; }
-    .stamp { position: relative; top: auto; right: auto; display: inline-block; margin-bottom: 18px; }
+    .contact-form {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
-      animation-duration: .001ms !important;
+      animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
-      transition-duration: .001ms !important;
+      transition-duration: 0.001ms !important;
     }
   }
 </style>

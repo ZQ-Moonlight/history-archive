@@ -16,7 +16,7 @@ const documents = defineCollection({
       updatedDate: z.coerce.date().optional(),
       heroImage: z.union([image(), z.string()]).optional(),
       archiveNo: z.string().optional(),
-      classification: z.string().default("内部参阅"),
+      classification: z.string().default("资料整理"),
       tags: z.array(z.string()).default([]),
       pdfs: z
         .array(

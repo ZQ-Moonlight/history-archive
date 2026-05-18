@@ -1,6 +1,6 @@
-# 红色工业资料基地
+# 近现代史资料库
 
-独立的中国近现代史与文革资料分析站点。视觉方向参考“新中国设计的诞生”式展陈语言：米黄展墙、正红底板、金色立体字、卷宗目录与油印纸阅读面。
+独立的资料整理与阅读站点，收录近现代史、文革资料与电影技术史相关文档。视觉方向参考展览海报与档案阅读空间：米黄色纸面、红金主视觉、较大的宋体标题和清晰的文档目录。
 
 ## 本地查看
 
@@ -29,9 +29,10 @@ npm run build
 
 ## 内容
 
-- Markdown 文章：`src/content/documents/`
-- Markdown 图片附件：与文章并列的 `*.assets/`
+- Markdown 文档：`src/content/documents/`
+- Markdown 图片附件：与文档并列的 `*.assets/`
 - PDF 原件与参考文献：`public/files/`
+- 字体文件：`public/fonts/`
 
 更细的存放规范见 [docs/CONTENT_STORAGE.md](docs/CONTENT_STORAGE.md)。
 

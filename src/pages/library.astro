@@ -13,17 +13,19 @@ const formatDate = (date: Date) =>
     day: "2-digit",
   }).format(date);
 
+const prettyTitle = (id: string) => id.split("/").at(-1)?.replace(/[-_]+/g, " ") ?? "未命名文档";
+
 const sortedDocuments = documents.sort((a, b) => {
-  const aTime = a.data.pubDate?.valueOf() ?? 0;
-  const bTime = b.data.pubDate?.valueOf() ?? 0;
+  const aTime = (a.data.pubDate ?? a.data.updatedDate)?.valueOf() ?? 0;
+  const bTime = (b.data.pubDate ?? b.data.updatedDate)?.valueOf() ?? 0;
   return bTime - aTime || a.id.localeCompare(b.id, "zh-CN");
 });
 
 const records = await Promise.all(
   sortedDocuments.map(async (entry, index) => {
     const { Content, headings } = await render(entry);
-    const title = entry.data.title ?? entry.id.split("/").at(-1) ?? "未命名档案";
-    const description = entry.data.description ?? "待补全文献摘要。";
+    const title = entry.data.title ?? prettyTitle(entry.id);
+    const description = entry.data.description ?? "尚未补充摘要。";
     const date = entry.data.pubDate ?? entry.data.updatedDate;
 
     return {
@@ -34,13 +36,11 @@ const records = await Promise.all(
       tags: entry.data.tags,
       dateISO: date?.toISOString(),
       dateLabel: date ? formatDate(date) : "未标日期",
-      fileNo: entry.data.archiveNo ?? `CR-${String(index + 1).padStart(3, "0")}`,
       classification: entry.data.classification,
-      pdfs: entry.data.pdfs.map((pdf, pdfIndex) => ({
+      pdfs: entry.data.pdfs.map((pdf) => ({
         ...pdf,
         href: withBase(pdf.href),
         label: pdf.label ?? "PDF",
-        fileNo: `${entry.data.archiveNo ?? `CR-${String(index + 1).padStart(3, "0")}`}-P${pdfIndex + 1}`,
       })),
       panelId: `record-panel-${index}`,
       tabId: `record-tab-${index}`,
@@ -49,14 +49,17 @@ const records = await Promise.all(
   })
 );
 
-const pdfGroups = [...pdfLibrary.reduce((groups, item) => {
-  const items = groups.get(item.group) ?? [];
-  items.push(item);
-  groups.set(item.group, items);
-  return groups;
-}, new Map<string, typeof pdfLibrary>()).entries()];
+const pdfGroups = [
+  ...pdfLibrary
+    .reduce((groups, item) => {
+      const items = groups.get(item.group) ?? [];
+      items.push(item);
+      groups.set(item.group, items);
+      return groups;
+    }, new Map<string, typeof pdfLibrary>())
+    .entries(),
+];
 
-const timelineImage = withBase("/images/archive/history/deconstruction-timeline.jpg");
 const firstRecord = records[0];
 ---
 
@@ -66,82 +69,59 @@ const firstRecord = records[0];
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    <title>红色工业资料基地 | 中国近现代史与文革资料分析</title>
-    <meta
-      name="description"
-      content="中国近现代史与文革资料分析文章的独立阅读器，以卷宗目录、油印文献与 PDF 文献柜展示资料。"
-    />
-    <meta name="theme-color" content="#ebe3cf" />
+    <title>资料目录 | 近现代史资料库</title>
+    <meta name="description" content="近现代史、文革资料与电影技术史文档的目录、阅读页与 PDF 原件柜。" />
+    <meta name="theme-color" content="#efe6d2" />
+    <style is:inline>
+      @font-face {
+        font-family: "Jinghua LaoSong";
+        src: url("/history-archive/fonts/JingHuaLaoSongTi-v2.002.ttf") format("truetype");
+        font-display: swap;
+      }
+    </style>
   </head>
-  <body style={`--timeline-image: url("${timelineImage}")`}>
+  <body>
     <div class="paper-grain" aria-hidden="true"></div>
 
     <header class="site-head">
-      <a class="brand" href={withBase("/")} aria-label="红色工业资料基地首页">
-        <span class="brand-mark">1976</span>
+      <a class="brand" href={withBase("/")} aria-label="近现代史资料库首页">
+        <span class="brand-mark">史料</span>
         <span>
-          <strong>红色工业资料基地</strong>
-          <small>PRC HISTORICAL DOSSIER</small>
+          <strong>近现代史资料库</strong>
+          <small>文档索引 / 原件归档</small>
         </span>
       </a>
       <div class="telemetry" aria-label="资料状态">
-        <span>{records.length} 份卷宗</span>
+        <span>{records.length} 篇文档</span>
         <span>{pdfLibrary.length} 份 PDF</span>
-        <span data-current-file>{firstRecord?.fileNo ?? "待归档"}</span>
+        <span data-current-title>{firstRecord?.title ?? "暂无文档"}</span>
       </div>
     </header>
 
     <main>
       <section class="exhibit-hero" aria-labelledby="archive-title">
         <svg class="hero-rays" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-          <g>
-            <line x1="100" y1="250" x2="-160" y2="20" />
-            <line x1="100" y1="250" x2="-180" y2="130" />
-            <line x1="100" y1="250" x2="-180" y2="250" />
-            <line x1="100" y1="250" x2="-180" y2="380" />
-            <line x1="100" y1="250" x2="-160" y2="500" />
-            <line x1="900" y1="250" x2="1160" y2="20" />
-            <line x1="900" y1="250" x2="1180" y2="130" />
-            <line x1="900" y1="250" x2="1180" y2="250" />
-            <line x1="900" y1="250" x2="1180" y2="380" />
-            <line x1="900" y1="250" x2="1160" y2="500" />
-          </g>
+          <path d="M0 70h1000M0 430h1000" />
+          <path d="M90 250-140 70M90 250-160 170M90 250-160 330M90 250-140 450" />
+          <path d="M910 250 1140 70M910 250 1160 170M910 250 1160 330M910 250 1140 450" />
         </svg>
 
         <div class="wing-panel">
           <div class="side-copy side-copy--left">
-            <b>前 言</b>
-            <p>以档案为坐标，以文献为电路。此处收录中国近现代史、文革资料与电影技术史札记。</p>
-            <em>ARCHIVE REG. 1958-1981</em>
+            <b>前言</b>
+            <p>以文献为线索，保存近现代史、文革资料与电影技术史相关的阅读整理。</p>
           </div>
 
-          <svg class="side-emblem side-emblem--wheat" viewBox="0 0 200 400" aria-hidden="true">
-            <path d="M100 400 Q120 210 178 42" />
-            <path d="M100 400 Q78 210 22 42" />
-            <path d="M96 345 Q68 322 82 292 Q104 316 106 338" />
-            <path d="M108 323 Q136 298 122 270 Q102 295 98 318" />
-            <path d="M90 285 Q58 260 72 232 Q98 252 102 278" />
-            <path d="M112 268 Q142 242 130 214 Q104 238 100 264" />
-          </svg>
-
-          <svg class="side-emblem side-emblem--gear" viewBox="0 0 200 400" aria-hidden="true">
-            <circle cx="100" cy="200" r="82" />
-            <circle cx="100" cy="200" r="58" />
-            <circle cx="100" cy="200" r="18" />
-            <path d="M100 116v40M100 244v40M16 200h40M144 200h40M41 141l29 29M130 230l29 29M159 141l-29 29M70 230l-29 29" />
-          </svg>
-
           <div class="side-copy side-copy--right">
-            <b>文 献 柜</b>
-            <p>Markdown 为正文，PDF 为原件，图像为证物。编号、日期与标签共同组成检索脉络。</p>
-            <em>ACCESS VERIFIED</em>
+            <b>阅读方式</b>
+            <p>左侧选择文档，右侧阅读正文；PDF 原件集中放在页面下方。</p>
           </div>
         </div>
 
         <div class="hero-plaque">
-          <span class="plaque-label plaque-label--top">HISTORICAL MATERIAL READING ROOM</span>
-          <span class="plaque-label plaque-label--left">资料索引</span>
-          <span class="plaque-label plaque-label--right">文献阅读</span>
+          <span class="plaque-label plaque-label--top">DOCUMENT CATALOG</span>
+          <span class="plaque-label plaque-label--left">资料目录</span>
+          <span class="plaque-label plaque-label--right">正文阅读</span>
 
           <div class="plaque-depth" aria-hidden="true">
             <span></span>
@@ -162,11 +142,11 @@ const firstRecord = records[0];
             <polygon points="50,50 2.4,34.5 38.8,34.5" />
           </svg>
 
-          <h1 id="archive-title" class="monument-title" aria-label="历史资料分析档案站">
-            {"历史资料分析档案站".split("").map((char) => <span>{char}</span>)}
+          <h1 id="archive-title" class="monument-title" aria-label="文献目录">
+            {"文献目录".split("").map((char) => <span>{char}</span>)}
           </h1>
 
-          <p class="plaque-subtitle">中国近现代史与文革资料分析</p>
+          <p class="plaque-subtitle">近现代史资料整理与阅读</p>
         </div>
       </section>
 
@@ -174,12 +154,12 @@ const firstRecord = records[0];
         <div class="certificate-inner">
           <span class="roundel" aria-hidden="true">★</span>
           <div>
-            <span class="kicker">CATALOG / MIMEOGRAPH / SOURCE FILES</span>
-            <h2>卷宗总览</h2>
+            <span class="kicker">CATALOG</span>
+            <h2>资料总览</h2>
           </div>
           <dl class="stats">
             <div>
-              <dt>Markdown</dt>
+              <dt>文档</dt>
               <dd>{records.length}</dd>
             </div>
             <div>
@@ -187,21 +167,21 @@ const firstRecord = records[0];
               <dd>{pdfLibrary.length}</dd>
             </div>
             <div>
-              <dt>Images</dt>
-              <dd>归档附件</dd>
+              <dt>附件</dt>
+              <dd>随文查看</dd>
             </div>
           </dl>
         </div>
       </section>
 
-      <section class="reading-room" aria-label="卷宗阅读器">
+      <section class="reading-room" aria-label="文档阅读器">
         <aside class="directory-board">
           <div class="board-title">
-            <span>卷宗目录</span>
-            <b>CONFIDENTIAL</b>
+            <span>目录</span>
+            <b>{records.length} 篇</b>
           </div>
 
-          <div class="directory-list" role="tablist" aria-label="Markdown 文献目录">
+          <div class="directory-list" role="tablist" aria-label="Markdown 文档目录">
             {records.map((record) => (
               <button
                 class:list={["dossier-row", record.index === 0 && "is-active"]}
@@ -211,9 +191,8 @@ const firstRecord = records[0];
                 aria-selected={record.index === 0 ? "true" : "false"}
                 aria-controls={record.panelId}
                 data-record-tab
-                data-file-no={record.fileNo}
+                data-current-title={record.title}
               >
-                <span class="dossier-row__number">{record.fileNo}</span>
                 <span class="dossier-row__body">
                   <strong>{record.title}</strong>
                   <small>{record.description}</small>
@@ -227,8 +206,8 @@ const firstRecord = records[0];
         <section class="reader-bay" aria-live="polite">
           {records.length === 0 && (
             <div class="empty-state">
-              <h2>暂无卷宗</h2>
-              <p>资料柜尚未收入 Markdown 文献。</p>
+              <h2>暂无文档</h2>
+              <p>资料库尚未收录 Markdown 文档。</p>
             </div>
           )}
 
@@ -244,14 +223,13 @@ const firstRecord = records[0];
                 hidden={record.index !== 0}
               >
                 <header class="document-head">
-                  <span class="document-stamp">{record.fileNo}</span>
+                  <span class="document-label">{record.classification}</span>
                   <div>
-                    <span class="kicker">MIMEOGRAPH COPY / ANALYSIS NOTE</span>
+                    <span class="kicker">DOCUMENT</span>
                     <h2>{record.title}</h2>
                     <p>{record.description}</p>
                     <div class="document-meta">
                       <time datetime={record.dateISO}>{record.dateLabel}</time>
-                      <span>{record.classification}</span>
                       {record.tags.map((tag) => <span>{tag}</span>)}
                     </div>
                   </div>
@@ -288,15 +266,15 @@ const firstRecord = records[0];
 
       <section class="pdf-cabinet" aria-labelledby="pdf-title">
         <div class="section-title">
-          <span class="kicker">SOURCE ROOM / PDF CABINET</span>
-          <h2 id="pdf-title">PDF 文献柜</h2>
+          <span class="kicker">PDF FILES</span>
+          <h2 id="pdf-title">PDF 原件</h2>
         </div>
 
         {pdfGroups.length === 0 ? (
           <div class="empty-pdf">
             <span>PDF</span>
             <strong>暂未收录 PDF 原件</strong>
-            <small>后续放入 public/files 的 PDF 会自动进入此柜。</small>
+            <small>放入 public/files 的 PDF 会自动出现在这里。</small>
           </div>
         ) : (
           <div class="pdf-groups">
@@ -306,7 +284,6 @@ const firstRecord = records[0];
                 <div class="pdf-list">
                   {items.map((item) => (
                     <a class="pdf-item" href={item.href} target="_blank" rel="noreferrer">
-                      <span class="pdf-item__no">{item.fileNo}</span>
                       <span class="pdf-item__main">
                         <strong>{item.title}</strong>
                         <small>{item.path}</small>
@@ -326,14 +303,14 @@ const firstRecord = records[0];
     </main>
 
     <footer class="site-footer">
-      <strong>红色工业资料基地</strong>
-      <span>© 2026 祝庆 Zhu Qing</span>
+      <strong>匿名资料整理站</strong>
+      <a href={withBase("/")}>返回首页</a>
     </footer>
 
     <script>
       const tabs = Array.from(document.querySelectorAll("[data-record-tab]"));
       const panels = Array.from(document.querySelectorAll("[data-record-panel]"));
-      const currentFile = document.querySelector("[data-current-file]");
+      const currentTitle = document.querySelector("[data-current-title]");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const activateRecord = (targetIndex) => {
@@ -341,7 +318,7 @@ const firstRecord = records[0];
           const active = index === targetIndex;
           tab.classList.toggle("is-active", active);
           tab.setAttribute("aria-selected", String(active));
-          if (active && currentFile) currentFile.textContent = tab.getAttribute("data-file-no") ?? "";
+          if (active && currentTitle) currentTitle.textContent = tab.getAttribute("data-current-title") ?? "";
         });
 
         panels.forEach((panel, index) => {
@@ -356,7 +333,7 @@ const firstRecord = records[0];
                   { opacity: 0, transform: "translateY(14px) scale(0.992)" },
                   { opacity: 1, transform: "translateY(0) scale(1)" },
                 ],
-                { duration: 360, easing: "cubic-bezier(.2,.72,.2,1)" }
+                { duration: 320, easing: "cubic-bezier(.2,.72,.2,1)" }
               );
             }
             return;
@@ -380,30 +357,25 @@ const firstRecord = records[0];
 
 <style is:global>
   :root {
-    --cream: #ebe3cf;
-    --cream-strong: #f8f1df;
-    --paper: #dacbaa;
-    --red: #c31f26;
-    --red-dark: #6b0d11;
-    --red-deep: #4d090b;
-    --gold-light: #fadb86;
-    --gold: #d89a3e;
-    --gold-dark: #9d6b1b;
-    --navy: #1b325f;
-    --ink: #2b2219;
-    --blueprint: rgba(255, 255, 255, 0.15);
-    --line-dark: rgba(43, 34, 25, 0.22);
-    --line-light: rgba(250, 219, 134, 0.3);
-    --shadow: 0 26px 70px rgba(43, 34, 25, 0.24);
-    --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --cream: #efe6d2;
+    --paper: #fff7e8;
+    --paper-deep: #d8c49a;
+    --red: #c71925;
+    --red-dark: #71090f;
+    --red-deep: #4d070b;
+    --gold: #d7a44a;
+    --gold-light: #ffe3a0;
+    --ink: #2b2118;
+    --blue: #17335f;
+    --line-dark: rgba(43, 33, 24, 0.22);
+    --shadow: 0 26px 70px rgba(43, 33, 24, 0.22);
+    --font-display: "Jinghua LaoSong", "Songti SC", "STSong", "SimSun", serif;
     --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
     --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
     color-scheme: light;
   }
 
-  * {
-    box-sizing: border-box;
-  }
+  * { box-sizing: border-box; }
 
   html {
     min-height: 100%;
@@ -415,10 +387,10 @@ const firstRecord = records[0];
     min-height: 100%;
     margin: 0;
     background:
-      linear-gradient(90deg, rgba(43, 34, 25, 0.04) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(43, 34, 25, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43, 33, 24, 0.04) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(43, 33, 24, 0.035) 1px, transparent 1px),
       var(--cream);
-    background-size: 42px 42px;
+    background-size: 38px 38px;
     color: var(--ink);
     font-family: var(--font-sans);
     line-height: 1.6;
@@ -432,9 +404,7 @@ const firstRecord = records[0];
     color: #fff;
   }
 
-  a {
-    color: inherit;
-  }
+  a { color: inherit; }
 
   img {
     display: block;
@@ -447,8 +417,8 @@ const firstRecord = records[0];
     inset: 0;
     z-index: 20;
     pointer-events: none;
-    opacity: 0.18;
-    background-image: radial-gradient(rgba(43, 34, 25, 0.18) 0.8px, transparent 0.8px);
+    opacity: 0.12;
+    background-image: radial-gradient(rgba(43, 33, 24, 0.22) 0.8px, transparent 0.8px);
     background-size: 7px 7px;
     mix-blend-mode: multiply;
   }
@@ -463,8 +433,9 @@ const firstRecord = records[0];
     gap: 18px;
     min-height: 72px;
     padding: 14px clamp(16px, 4vw, 56px);
-    border-bottom: 4px solid var(--ink);
-    background: rgba(235, 227, 207, 0.92);
+    border-bottom: 3px solid var(--ink);
+    background: rgba(239, 230, 210, 0.94);
+    backdrop-filter: blur(10px);
   }
 
   .brand {
@@ -481,34 +452,32 @@ const firstRecord = records[0];
     place-items: center;
     width: 58px;
     height: 38px;
-    border: 3px solid var(--red);
+    border: 2px solid var(--red);
     color: var(--red);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-family: var(--font-display);
     font-weight: 900;
-    letter-spacing: 0.08em;
     transform: rotate(-3deg);
   }
 
   .brand strong {
     display: block;
     font-family: var(--font-display);
-    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-size: clamp(1.05rem, 2vw, 1.28rem);
     font-weight: 900;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.08em;
   }
 
   .brand small,
   .telemetry,
   .kicker {
     font-family: var(--font-mono);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .brand small {
     display: block;
-    color: rgba(43, 34, 25, 0.62);
+    color: rgba(43, 33, 24, 0.62);
     font-size: 0.7rem;
   }
 
@@ -522,10 +491,14 @@ const firstRecord = records[0];
   }
 
   .telemetry span {
+    max-width: min(360px, 46vw);
+    overflow: hidden;
     border: 2px solid var(--ink);
-    background: var(--cream-strong);
-    padding: 5px 8px;
+    background: var(--paper);
     box-shadow: 3px 3px 0 var(--red);
+    padding: 5px 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .exhibit-hero {
@@ -534,7 +507,7 @@ const firstRecord = records[0];
     display: grid;
     place-items: center;
     overflow: hidden;
-    padding: clamp(36px, 6vw, 84px) clamp(12px, 4vw, 48px);
+    padding: clamp(38px, 6vw, 84px) clamp(16px, 5vw, 72px);
   }
 
   .hero-rays {
@@ -542,86 +515,53 @@ const firstRecord = records[0];
     inset: 0;
     width: 100%;
     height: 100%;
-    stroke: var(--gold-dark);
-    stroke-width: 1.5;
-    opacity: 0.22;
+    fill: none;
+    stroke: rgba(127, 87, 31, 0.32);
+    stroke-width: 2;
     pointer-events: none;
   }
 
   .wing-panel {
     position: absolute;
     width: min(94vw, 1440px);
-    min-height: min(68vh, 620px);
+    min-height: min(66vh, 600px);
     display: flex;
     justify-content: space-between;
     gap: 24px;
     overflow: hidden;
     clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
     background:
-      linear-gradient(135deg, rgba(148, 20, 24, 0.95), var(--red-deep)),
-      var(--red-dark);
+      linear-gradient(90deg, rgba(112, 8, 13, 0.98), rgba(199, 25, 37, 0.96) 24%, rgba(199, 25, 37, 0.96) 76%, rgba(78, 7, 11, 0.98)),
+      var(--red);
     box-shadow: var(--shadow);
-    padding: clamp(28px, 5vw, 72px);
+    padding: clamp(32px, 5vw, 72px);
   }
 
   .side-copy {
     position: relative;
     z-index: 2;
-    width: min(22%, 260px);
+    width: min(24%, 310px);
     align-self: center;
-    color: rgba(248, 241, 223, 0.8);
+    color: var(--paper);
     font-family: var(--font-display);
-    font-size: 0.82rem;
-    line-height: 1.78;
+    font-size: clamp(1rem, 1.35vw, 1.18rem);
+    line-height: 1.9;
+    text-shadow: 0 2px 12px rgba(43, 33, 24, 0.5);
   }
 
-  .side-copy--right {
-    text-align: right;
-  }
+  .side-copy--right { text-align: right; }
 
   .side-copy b {
-    display: block;
-    margin-bottom: 14px;
-    border-bottom: 1px solid rgba(250, 219, 134, 0.45);
+    display: inline-block;
+    margin-bottom: 12px;
+    border-bottom: 2px solid rgba(255, 227, 160, 0.72);
     color: var(--gold-light);
-    font-size: 1.08rem;
-    letter-spacing: 0.22em;
-    padding-bottom: 8px;
+    font-size: 1.25rem;
+    letter-spacing: 0.18em;
+    padding-bottom: 6px;
   }
 
-  .side-copy p {
-    margin: 0;
-  }
-
-  .side-copy em {
-    display: block;
-    margin-top: 18px;
-    color: rgba(250, 219, 134, 0.56);
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    font-style: normal;
-    letter-spacing: 0.12em;
-  }
-
-  .side-emblem {
-    position: absolute;
-    top: -10%;
-    height: 120%;
-    width: auto;
-    fill: none;
-    stroke: var(--gold-light);
-    stroke-width: 1.5;
-    opacity: 0.14;
-    pointer-events: none;
-  }
-
-  .side-emblem--wheat {
-    left: -5%;
-  }
-
-  .side-emblem--gear {
-    right: -4%;
-  }
+  .side-copy p { margin: 0; }
 
   .hero-plaque {
     position: relative;
@@ -630,28 +570,28 @@ const firstRecord = records[0];
     aspect-ratio: 1 / 1;
     display: grid;
     place-items: center;
-    border: 8px solid var(--gold-dark);
+    border: 8px solid var(--gold);
     outline: 2px solid var(--gold-light);
     outline-offset: -14px;
     background:
-      linear-gradient(var(--blueprint) 1px, transparent 1px),
-      linear-gradient(90deg, var(--blueprint) 1px, transparent 1px),
+      linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
       var(--red);
-    background-size: 12px 12px;
-    box-shadow: 0 26px 70px rgba(43, 34, 25, 0.48);
+    background-size: 14px 14px;
+    box-shadow: 0 30px 80px rgba(43, 33, 24, 0.48);
   }
 
   .plaque-label {
     position: absolute;
     z-index: 8;
-    border: 2px solid var(--gold-dark);
+    border: 2px solid var(--gold);
     background: var(--ink);
     color: var(--gold-light);
-    font-family: var(--font-display);
-    font-size: 0.76rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.12em;
-    padding: 6px 12px;
+    padding: 7px 12px;
   }
 
   .plaque-label--top {
@@ -670,13 +610,8 @@ const firstRecord = records[0];
     padding: 12px 4px;
   }
 
-  .plaque-label--left {
-    left: -22px;
-  }
-
-  .plaque-label--right {
-    right: -22px;
-  }
+  .plaque-label--left { left: -22px; }
+  .plaque-label--right { right: -22px; }
 
   .plaque-depth {
     position: absolute;
@@ -691,71 +626,48 @@ const firstRecord = records[0];
   .plaque-depth::after {
     content: "";
     position: absolute;
-    background: rgba(250, 219, 134, 0.18);
+    background: rgba(255, 227, 160, 0.2);
   }
 
-  .plaque-depth::before {
-    width: 100%;
-    height: 1px;
-  }
-
-  .plaque-depth::after {
-    width: 1px;
-    height: 100%;
-  }
+  .plaque-depth::before { width: 100%; height: 1px; }
+  .plaque-depth::after { width: 1px; height: 100%; }
 
   .plaque-depth span {
     position: absolute;
-    border: 1px solid rgba(250, 219, 134, 0.24);
+    border: 1px solid rgba(255, 227, 160, 0.28);
     border-radius: 50%;
   }
 
-  .plaque-depth span:nth-child(1) {
-    width: 92%;
-    height: 92%;
-  }
-
-  .plaque-depth span:nth-child(2) {
-    width: 72%;
-    height: 72%;
-    border-style: dashed;
-  }
-
-  .plaque-depth span:nth-child(3) {
-    width: 52%;
-    height: 52%;
-  }
+  .plaque-depth span:nth-child(1) { width: 92%; height: 92%; }
+  .plaque-depth span:nth-child(2) { width: 72%; height: 72%; border-style: dashed; }
+  .plaque-depth span:nth-child(3) { width: 52%; height: 52%; }
 
   .faceted-star {
     position: absolute;
     z-index: 2;
-    width: 84%;
-    height: 84%;
-    filter: drop-shadow(0 18px 24px rgba(43, 34, 25, 0.46));
-    opacity: 0.95;
+    width: 82%;
+    height: 82%;
+    filter: drop-shadow(0 18px 24px rgba(43, 33, 24, 0.44));
+    opacity: 0.86;
   }
 
-  .faceted-star polygon:nth-child(odd) {
-    fill: var(--gold-light);
-  }
-
-  .faceted-star polygon:nth-child(even) {
-    fill: var(--gold-dark);
-  }
+  .faceted-star polygon:nth-child(odd) { fill: var(--gold-light); }
+  .faceted-star polygon:nth-child(even) { fill: #9b6918; }
 
   .monument-title {
     position: relative;
     z-index: 5;
-    width: 82%;
-    height: 82%;
+    width: 74%;
+    height: 74%;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
     margin: 0;
-    color: #fffaf0;
+    color: #fff8ec;
     font-family: var(--font-display);
-    font-size: clamp(3.1rem, 9vw, 7.6rem);
+    font-size: clamp(4.4rem, 10vw, 8.8rem);
     font-weight: 900;
+    letter-spacing: 0;
     line-height: 1;
   }
 
@@ -763,13 +675,10 @@ const firstRecord = records[0];
     display: grid;
     place-items: center;
     text-shadow:
-      -1px -1px 0 rgba(255, 255, 255, 0.45),
-      1px 1px 0 var(--gold-dark),
-      2px 2px 0 var(--gold-dark),
-      3px 3px 0 #b07d1c,
-      4px 4px 0 #8a5f10,
-      6px 6px 0 #6b4909,
-      10px 10px 20px rgba(43, 34, 25, 0.62);
+      1px 1px 0 var(--gold),
+      3px 3px 0 #9a6918,
+      7px 7px 0 #60400b,
+      16px 18px 24px rgba(43, 33, 24, 0.58);
   }
 
   .plaque-subtitle {
@@ -780,12 +689,11 @@ const firstRecord = records[0];
     width: 100%;
     margin: 0;
     color: var(--gold-light);
-    font-family: var(--font-sans);
-    font-size: clamp(0.72rem, 2vw, 0.9rem);
+    font-size: clamp(0.76rem, 2vw, 0.95rem);
     font-weight: 900;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.18em;
     text-align: center;
-    text-shadow: 2px 2px 0 var(--gold-dark);
+    text-shadow: 2px 2px 0 #9a6918;
   }
 
   .certificate-strip,
@@ -807,25 +715,28 @@ const firstRecord = records[0];
     grid-template-columns: auto minmax(0, 1fr) minmax(280px, auto);
     gap: clamp(18px, 3vw, 36px);
     align-items: center;
-    border: 6px solid var(--red);
+    border: 5px solid var(--red);
     outline: 2px solid var(--red);
     outline-offset: 4px;
-    background: var(--cream-strong);
+    background: var(--paper);
     box-shadow: var(--shadow);
     padding: clamp(20px, 3vw, 34px);
   }
 
   .roundel {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 72px;
     height: 72px;
     border: 5px solid var(--gold-light);
     border-radius: 50%;
     background: var(--red);
     color: var(--gold-light);
-    font-size: 2.2rem;
-    box-shadow: 0 8px 0 rgba(43, 34, 25, 0.18);
+    font-family: var(--font-sans);
+    font-size: 2rem;
+    line-height: 1;
+    box-shadow: 0 8px 0 rgba(43, 33, 24, 0.16);
   }
 
   .kicker {
@@ -840,9 +751,9 @@ const firstRecord = records[0];
     margin: 6px 0 0;
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: clamp(1.7rem, 4vw, 3.2rem);
+    font-size: clamp(1.8rem, 4vw, 3.4rem);
     font-weight: 900;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     line-height: 1.18;
   }
 
@@ -855,12 +766,12 @@ const firstRecord = records[0];
 
   .stats div {
     border: 2px solid var(--ink);
-    background: var(--paper);
+    background: var(--paper-deep);
     padding: 10px;
   }
 
   .stats dt {
-    color: rgba(43, 34, 25, 0.62);
+    color: rgba(43, 33, 24, 0.62);
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 900;
@@ -878,7 +789,7 @@ const firstRecord = records[0];
 
   .reading-room {
     display: grid;
-    grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
     gap: 18px;
     align-items: start;
     padding-bottom: 72px;
@@ -887,8 +798,8 @@ const firstRecord = records[0];
   .directory-board,
   .reader-document,
   .empty-state {
-    border: 5px solid var(--ink);
-    background: var(--cream-strong);
+    border: 4px solid var(--ink);
+    background: var(--paper);
     box-shadow: var(--shadow);
   }
 
@@ -904,36 +815,32 @@ const firstRecord = records[0];
     justify-content: space-between;
     gap: 12px;
     min-height: 54px;
-    border-bottom: 4px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
     background: var(--red);
-    color: var(--cream-strong);
+    color: var(--paper);
     padding: 0 14px;
     font-family: var(--font-display);
-    font-size: 1.08rem;
+    font-size: 1.12rem;
     font-weight: 900;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.12em;
   }
 
   .board-title b {
     border: 1px solid var(--gold-light);
     color: var(--gold-light);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
     padding: 4px 6px;
   }
 
-  .directory-list {
-    display: grid;
-  }
+  .directory-list { display: grid; }
 
   .dossier-row {
     width: 100%;
-    display: grid;
-    grid-template-columns: 108px minmax(0, 1fr);
-    gap: 14px;
+    display: block;
     border: 0;
-    border-bottom: 2px solid var(--line-dark);
+    border-bottom: 1px solid var(--line-dark);
     background: transparent;
     color: var(--ink);
     cursor: pointer;
@@ -944,61 +851,43 @@ const firstRecord = records[0];
 
   .dossier-row:hover,
   .dossier-row.is-active {
-    background: #fff8e6;
+    background: #fff1cf;
   }
 
   .dossier-row:hover {
     transform: translateX(4px);
   }
 
-  .dossier-row__number {
-    color: var(--red);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-  }
-
   .dossier-row__body {
     display: grid;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
   }
 
   .dossier-row strong {
     font-family: var(--font-display);
-    font-size: 1.04rem;
+    font-size: 1.1rem;
     font-weight: 900;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.03em;
     line-height: 1.36;
     overflow-wrap: anywhere;
   }
 
   .dossier-row small {
-    max-height: 0;
-    overflow: hidden;
-    color: rgba(43, 34, 25, 0.68);
-    font-size: 0.82rem;
+    color: rgba(43, 33, 24, 0.68);
+    font-size: 0.86rem;
     line-height: 1.58;
-    transition: max-height 240ms ease;
-  }
-
-  .dossier-row.is-active small,
-  .dossier-row:hover small {
-    max-height: 120px;
   }
 
   .dossier-row em {
-    color: var(--navy);
+    color: var(--blue);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-style: normal;
     font-weight: 800;
   }
 
-  .reader-bay {
-    min-width: 0;
-  }
+  .reader-bay { min-width: 0; }
 
   .reader-document {
     position: relative;
@@ -1006,15 +895,13 @@ const firstRecord = records[0];
     padding: clamp(18px, 3vw, 38px);
   }
 
-  .reader-document[hidden] {
-    display: none;
-  }
+  .reader-document[hidden] { display: none; }
 
   .reader-document::before {
     content: "";
     position: absolute;
     inset: 12px;
-    border: 2px dashed rgba(195, 31, 38, 0.18);
+    border: 2px dashed rgba(199, 25, 37, 0.16);
     pointer-events: none;
   }
 
@@ -1022,23 +909,24 @@ const firstRecord = records[0];
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 126px minmax(0, 1fr);
+    grid-template-columns: 118px minmax(0, 1fr);
     gap: clamp(16px, 3vw, 30px);
     align-items: start;
     border-bottom: 4px solid var(--ink);
     padding-bottom: 26px;
   }
 
-  .document-stamp {
+  .document-label {
     display: grid;
     place-items: center;
-    min-height: 92px;
+    min-height: 86px;
     border: 4px solid var(--red);
     color: var(--red);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
     font-weight: 900;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
+    text-align: center;
     transform: rotate(-4deg);
   }
 
@@ -1047,16 +935,16 @@ const firstRecord = records[0];
     margin: 8px 0 10px;
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 3.6vw, 3.45rem);
+    font-size: clamp(1.9rem, 3.8vw, 3.55rem);
     font-weight: 900;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     line-height: 1.18;
   }
 
   .document-head p,
   .empty-state p {
     margin: 0;
-    color: rgba(43, 34, 25, 0.72);
+    color: rgba(43, 33, 24, 0.72);
     font-size: 1rem;
     line-height: 1.78;
   }
@@ -1068,15 +956,13 @@ const firstRecord = records[0];
     gap: 8px;
   }
 
-  .document-meta {
-    margin-top: 16px;
-  }
+  .document-meta { margin-top: 16px; }
 
   .document-meta time,
   .document-meta span,
   .document-toc a {
     border: 2px solid var(--line-dark);
-    background: var(--paper);
+    background: var(--paper-deep);
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -1097,12 +983,10 @@ const firstRecord = records[0];
 
   .document-toc a:hover {
     border-color: var(--red);
-    background: #fff8e6;
+    background: #fff1cf;
   }
 
-  .document-toc .depth-3 {
-    opacity: 0.82;
-  }
+  .document-toc .depth-3 { opacity: 0.82; }
 
   .attached-files {
     position: relative;
@@ -1118,8 +1002,8 @@ const firstRecord = records[0];
     gap: 12px;
     align-items: center;
     border: 3px solid var(--ink);
-    background: var(--navy);
-    color: var(--cream-strong);
+    background: var(--blue);
+    color: var(--paper);
     padding: 12px;
     text-decoration: none;
   }
@@ -1139,21 +1023,21 @@ const firstRecord = records[0];
   }
 
   .attached-files small {
-    color: rgba(248, 241, 223, 0.72);
+    color: rgba(255, 247, 232, 0.72);
   }
 
   .prose {
     position: relative;
     z-index: 1;
     background:
-      linear-gradient(90deg, rgba(43, 34, 25, 0.05) 1px, transparent 1px),
-      linear-gradient(0deg, rgba(43, 34, 25, 0.04) 1px, transparent 1px),
-      var(--paper);
+      linear-gradient(90deg, rgba(43, 33, 24, 0.05) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(43, 33, 24, 0.04) 1px, transparent 1px),
+      var(--paper-deep);
     background-size: 34px 34px;
-    border: 2px solid rgba(43, 34, 25, 0.28);
+    border: 2px solid rgba(43, 33, 24, 0.28);
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: clamp(1rem, 1.18vw, 1.08rem);
+    font-size: clamp(1rem, 1.18vw, 1.1rem);
     line-height: 1.94;
     min-width: 0;
     padding: clamp(22px, 4vw, 54px);
@@ -1166,14 +1050,14 @@ const firstRecord = records[0];
     color: var(--ink);
     font-family: var(--font-display);
     font-weight: 900;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     line-height: 1.35;
     scroll-margin-top: 96px;
   }
 
   .prose h1 {
     margin: 0 0 1.4rem;
-    font-size: clamp(1.85rem, 3.6vw, 3rem);
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
   }
 
   .prose h2,
@@ -1204,7 +1088,7 @@ const firstRecord = records[0];
 
   .prose blockquote {
     border-left: 5px solid var(--red);
-    background: rgba(195, 31, 38, 0.08);
+    background: rgba(199, 25, 37, 0.08);
     padding: 14px 18px;
   }
 
@@ -1212,8 +1096,8 @@ const firstRecord = records[0];
     max-height: 560px;
     width: auto;
     margin: 18px auto;
-    border: 3px solid rgba(43, 34, 25, 0.24);
-    filter: sepia(0.12) contrast(1.04);
+    border: 3px solid rgba(43, 33, 24, 0.24);
+    filter: sepia(0.08) contrast(1.03);
   }
 
   .prose .external-image-card {
@@ -1221,8 +1105,8 @@ const firstRecord = records[0];
     gap: 6px;
     margin: 18px 0;
     border: 4px solid var(--ink);
-    background: var(--navy);
-    color: var(--cream-strong);
+    background: var(--blue);
+    color: var(--paper);
     box-shadow: 6px 6px 0 var(--red);
     padding: 16px;
     text-decoration: none;
@@ -1235,7 +1119,7 @@ const firstRecord = records[0];
   }
 
   .prose .external-image-card span {
-    color: rgba(255, 248, 230, 0.76);
+    color: rgba(255, 247, 232, 0.76);
     font-family: var(--font-sans);
     font-size: 0.9rem;
   }
@@ -1249,26 +1133,20 @@ const firstRecord = records[0];
 
   .prose th,
   .prose td {
-    border: 1px solid rgba(43, 34, 25, 0.32);
+    border: 1px solid rgba(43, 33, 24, 0.32);
     padding: 8px 10px;
     vertical-align: top;
   }
 
-  .prose th {
-    background: rgba(43, 34, 25, 0.12);
-  }
+  .prose th { background: rgba(43, 33, 24, 0.12); }
 
-  .pdf-cabinet {
-    padding-bottom: 78px;
-  }
+  .pdf-cabinet { padding-bottom: 78px; }
 
   .section-title {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 18px;
+    display: grid;
+    gap: 4px;
     margin-bottom: 24px;
-    border-bottom: 5px solid var(--ink);
+    border-bottom: 4px solid var(--ink);
     padding-bottom: 14px;
   }
 
@@ -1289,24 +1167,21 @@ const firstRecord = records[0];
     font-family: var(--font-display);
     font-size: 1.2rem;
     font-weight: 900;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
   }
 
-  .pdf-list {
-    display: grid;
-    gap: 10px;
-  }
+  .pdf-list { display: grid; gap: 10px; }
 
   .pdf-item,
   .empty-pdf {
     border: 4px solid var(--ink);
-    background: var(--cream-strong);
+    background: var(--paper);
     box-shadow: 6px 6px 0 var(--red);
   }
 
   .pdf-item {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 14px;
     align-items: center;
     padding: 14px;
@@ -1319,16 +1194,7 @@ const firstRecord = records[0];
     box-shadow: 3px 3px 0 var(--red);
   }
 
-  .pdf-item__no {
-    color: var(--red);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 900;
-  }
-
-  .pdf-item__main {
-    min-width: 0;
-  }
+  .pdf-item__main { min-width: 0; }
 
   .pdf-item strong,
   .pdf-item small {
@@ -1338,14 +1204,14 @@ const firstRecord = records[0];
 
   .pdf-item strong {
     font-family: var(--font-display);
-    font-size: 1.1rem;
+    font-size: 1.16rem;
     font-weight: 900;
   }
 
   .pdf-item small,
   .pdf-item__meta em,
   .empty-pdf small {
-    color: rgba(43, 34, 25, 0.64);
+    color: rgba(43, 33, 24, 0.64);
     font-size: 0.78rem;
     font-style: normal;
   }
@@ -1359,10 +1225,11 @@ const firstRecord = records[0];
 
   .pdf-item__meta em {
     border: 1px solid var(--line-dark);
-    background: var(--paper);
+    background: var(--paper-deep);
     padding: 4px 7px;
   }
 
+  .empty-state,
   .empty-pdf {
     display: grid;
     gap: 6px;
@@ -1390,7 +1257,7 @@ const firstRecord = records[0];
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    border-top: 5px solid var(--ink);
+    border-top: 4px solid var(--ink);
     padding-top: 24px;
     padding-bottom: 36px;
     font-family: var(--font-mono);
@@ -1400,28 +1267,21 @@ const firstRecord = records[0];
   }
 
   @media (max-width: 1120px) {
-    .side-copy {
-      display: none;
-    }
+    .side-copy { display: none; }
 
     .reading-room,
-    .command-deck {
+    .pdf-group {
       grid-template-columns: 1fr;
     }
 
-    .directory-board {
-      position: static;
-    }
+    .directory-board { position: static; }
 
     .directory-list {
       max-height: 50vh;
       overflow: auto;
     }
 
-    .certificate-inner,
-    .pdf-group {
-      grid-template-columns: 1fr;
-    }
+    .certificate-inner { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 760px) {
@@ -1431,9 +1291,7 @@ const firstRecord = records[0];
       flex-direction: column;
     }
 
-    .telemetry {
-      justify-content: flex-start;
-    }
+    .telemetry { justify-content: flex-start; }
 
     .exhibit-hero {
       min-height: auto;
@@ -1441,51 +1299,32 @@ const firstRecord = records[0];
       padding-bottom: 58px;
     }
 
-    .wing-panel {
-      min-height: 420px;
-    }
+    .wing-panel { min-height: 420px; }
 
-    .hero-plaque {
-      width: min(88vw, 520px);
-    }
+    .hero-plaque { width: min(88vw, 520px); }
 
     .monument-title {
-      font-size: clamp(2.7rem, 14vw, 4.9rem);
+      font-size: clamp(3.4rem, 17vw, 5.4rem);
     }
 
     .plaque-label--top {
-      font-size: 0.58rem;
       max-width: 76%;
       text-align: center;
       white-space: normal;
     }
 
-    .plaque-label--left {
-      left: -16px;
-    }
+    .plaque-label--left { left: -16px; }
+    .plaque-label--right { right: -16px; }
 
-    .plaque-label--right {
-      right: -16px;
-    }
-
-    .certificate-inner,
+    .stats,
     .document-head,
-    .dossier-row,
     .pdf-item {
       grid-template-columns: 1fr;
     }
 
-    .stats {
-      grid-template-columns: 1fr;
-    }
+    .document-label { width: min(100%, 150px); }
 
-    .document-stamp {
-      width: min(100%, 150px);
-    }
-
-    .pdf-item__meta {
-      justify-content: flex-start;
-    }
+    .pdf-item__meta { justify-content: flex-start; }
   }
 
   @media (prefers-reduced-motion: reduce) {
