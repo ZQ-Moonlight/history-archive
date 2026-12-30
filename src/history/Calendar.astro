@@ -9,7 +9,7 @@ import "./history.css";
 import "./panels.css";
 import "./excerpts.css";
 import "./online.css";
-const backend = import.meta.env.PUBLIC_HISTORY_API ?? "";
+const backend = "https://interactions.zhuqing.tech/history-api/v1/";
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -18,6 +18,7 @@ const backend = import.meta.env.PUBLIC_HISTORY_API ?? "";
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#f7efda" />
         <meta name="referrer" content="no-referrer" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://interactions.zhuqing.tech; connect-src 'self' https://interactions.zhuqing.tech; object-src 'none'; form-action 'none'" />
         <meta name="description" content="按月日翻阅近现代史图文、原始出处与临近的纪念日，查看历史事件距今的年数和天数。" />
         <title>历史上的今天 · 近现代史资料库</title>
         <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ae231d' d='m16 0 4 11h12l-10 7 4 12-10-7-10 7 4-12-10-7h12Z'/%3E%3C/svg%3E" />

@@ -36,7 +36,8 @@ export function setPhoto(image: HTMLImageElement, source: string, download?: HTM
     delete image.dataset.object;
     tasks.set(image, source);
     if (download) download.removeAttribute("href");
-    if (!source.startsWith("private:")) {
+    const protectedImage = source.startsWith("private:");
+    if (!protectedImage && !(download && api && source.startsWith(api))) {
         image.src = source;
         if (download) download.href = source;
         return;
@@ -46,7 +47,7 @@ export function setPhoto(image: HTMLImageElement, source: string, download?: HTM
         pending.delete(image);
         try {
             const blob = await imageBlob(source);
-            if (!signedIn() || tasks.get(image) !== source || !image.isConnected) return;
+            if ((protectedImage && !signedIn()) || tasks.get(image) !== source || !image.isConnected) return;
             const url = URL.createObjectURL(blob);
             image.src = url;
             if (download) {

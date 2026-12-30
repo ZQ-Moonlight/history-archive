@@ -1,4 +1,7 @@
 body:not([data-signed-in]) [data-owner] { display:none !important; }
+body[data-draft-only] :is(#editor,#clip-editor)[open] { display:block !important; }
+body[data-draft-only] :is(main, header, footer) { visibility:hidden; }
+body[data-draft-only] #clip-editor[open] { visibility:visible; }
 body:not([data-signed-in]) .calendar-foot { justify-content: space-between; }
 body:not([data-signed-in]) .selected-summary { margin:0; }
 .owner-status {
@@ -12,6 +15,7 @@ body:not([data-signed-in]) .selected-summary { margin:0; }
 #storage-info h3 { margin:20px 0 8px; font:700 21px var(--song); }
 #storage-info { max-height:90dvh; overflow:auto; }
 #storage-info .backup { margin:12px auto; }
+#cleanup { margin-top:14px; white-space:normal; }
 .publication-note { font-size:14px; line-height:1.6; color:var(--ink); padding:9px 24px; background:#f6e2ce; }
 .publication-note strong { color:var(--deep); margin-right:.75em; }
 .publication-note.private { background:#e5e8d5; }

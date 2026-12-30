@@ -195,6 +195,12 @@ export function setupEditor(onSaved: (record: RecordItem) => void) {
         }
         void commit("save");
     };
+    form.onkeydown = event => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+            event.preventDefault();
+            if (!busy) form.requestSubmit();
+        }
+    };
     el("#remove").onclick = async () => {
         if (target && await confirmChange("移入回收站？", `「${target.title}」可以从全部史料的回收站恢复。`, "移入回收站")) {
             await commit("remove");

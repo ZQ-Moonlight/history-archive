@@ -16,6 +16,7 @@ function forget() {
 
 export async function beginLogin() {
     if (!api) return;
+    if (window.top !== window) throw new Error("请直接打开资料库登录。");
     const verifier = hex(crypto.getRandomValues(new Uint8Array(32)));
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
     const callback = new URL("/admin/history/login", api);
@@ -29,7 +30,7 @@ export async function beginLogin() {
 }
 
 export async function restoreSession() {
-    if (!api) return;
+    if (!api || window.top !== window) return;
     const match = /^#login=([a-f0-9]{64})$/.exec(location.hash);
     if (match) {
         history.replaceState(null, "", home);
@@ -77,11 +78,11 @@ function expire() {
     forget();
     if (document.querySelector("#clip-editor[open], #editor[open]")) {
         // Do not lose work if an owner spends several hours in the editor.
-        document.body.dataset.signedIn = "expired";
+        document.body.dataset.draftOnly = "true";
         const text = "登录已过期，请复制尚未保存的内容，再刷新登录。";
         const alert = document.querySelector<HTMLElement>("dialog[open] .error");
         if (alert) { alert.hidden = false; alert.textContent = text; }
-        document.querySelector("dialog[open]")?.addEventListener("close", () => location.replace(home), {once: true});
+        document.querySelector("dialog[open]")?.addEventListener("close", () => location.replace(home+"?expired=1"), {once: true});
         return;
     }
     location.replace(home + "?expired=1");
@@ -107,6 +108,7 @@ export async function ownerFetch(path: string, body?: FormData | string, signal?
 
 export async function logout() {
     try { if (signedIn()) await ownerFetch("logout", "{}", AbortSignal.timeout(5000)); }
+    catch { /* Revoke local access even if the session was already invalid. */ }
     finally {
         forget();
         history.replaceState(null, "", home);

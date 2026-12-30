@@ -38,7 +38,7 @@ export function setupClipEditor(collection: () => Excerpt[], saved: (item: Excer
 
     function showDate() {
         el(".clip-remind", form).hidden = !date.value;
-        el("#clip-date-hint").textContent = date.value ? "会在历史日历中标记原文日期。" : "填原文日期后，在历史日历中标记。日期不详可以留空。";
+        el("#clip-date-hint").textContent = date.value ? "仅在你登录后的日历中标记原文日期。" : "填原文日期后，仅在你登录后的日历中标记。日期不详可以留空。";
     }
     function showTags() {
         const selected = splitTags(tags.value);

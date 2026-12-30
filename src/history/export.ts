@@ -1,4 +1,4 @@
-import { allRecords, el, message, request } from "./ui";
+import { allRecords, confirmChange, el, message, request } from "./ui";
 import { ownerFetch } from "./session";
 import { imageBlob, mediaPath } from "./media";
 import { isoDate, todayInChina } from "./calendar";
@@ -13,9 +13,12 @@ export function setupBackup() {
     const button = el<HTMLButtonElement>("#backup");
     const progress = el("#backup-progress");
     const usage = el("#usage");
+    const cleanup = el<HTMLButtonElement>("#cleanup");
     async function refresh() {
         try {
-            const { bytes, limit, writes, daily } = await (await ownerFetch("usage")).json();
+            const { bytes, limit, writes, daily, unused, unusedCount } = await (await ownerFetch("usage")).json();
+            cleanup.hidden = !unusedCount;
+            cleanup.textContent = "清理未引用图片（" + unusedCount + " 张，共 " + size(unused) + "）";
             const ratio = bytes / limit;
             el<HTMLProgressElement>("#capacity").value = Math.round(100 * ratio);
             const warn = ratio >= .8 || writes >= daily * .8;
@@ -28,6 +31,16 @@ export function setupBackup() {
     }
     document.addEventListener("archive-updated", refresh);
     void refresh();
+
+    cleanup.onclick = async () => {
+        if (!await confirmChange("清理未引用的图片？", "只永久删除已超过 24 小时、没有任何史料或摘录引用的上传文件，每次最多清理 12 张。回收站中的配图也会保留。", "确认清理")) return;
+        cleanup.disabled = true;
+        try {
+            const result = await (await ownerFetch("cleanup", JSON.stringify({confirm:"unused-24h"}))).json();
+            message(progress, "已清理 " + result.count + " 张未引用的图片，释放 " + size(result.reclaimed) + "。");
+        } catch (err) { message(progress, err); }
+        finally { cleanup.disabled = false; await refresh(); }
+    };
 
     button.onclick = async () => {
         button.disabled = true;

@@ -67,7 +67,7 @@ import Icon from "./Icon.astro";
         <h2 id="editor-title">添加史料</h2>
         <button class="icon-button" data-close aria-label="关闭编辑"><Icon name="close" /></button>
     </div>
-    <form id="record-form">
+    <form id="record-form" method="dialog">
         <p class="publication-note"><strong>公开史料</strong>保存后，图片、图注和文字对任何人可见。个人笔记请写在「文艺摘录」。</p>
         <div class="edit-columns">
             <div class="image-fields">
@@ -150,6 +150,8 @@ import Icon from "./Icon.astro";
         <progress id="capacity" value="0" max="100" aria-label="已使用的图片空间"></progress>
         <p id="usage" role="status">正在读取用量…</p>
         <p>史料公开，文艺摘录仅本人可见。新图片压缩后存入 Cloudflare KV，文字与画线存入 D1。回收站也占用空间。账号的免费额度与其他项目共享，图片同步可能需要一分钟。</p>
+        <p>最初收录的公开史料随网站保存在 GitHub，移入回收站只会在联网日历中隐藏。若需撤下原始公开文件，须另行处理仓库中的副本。</p>
+        <button class="text-action" id="cleanup" hidden></button>
         <p>下载包含公开史料、私人摘录、回收站与配图的 ZIP。备份含私人内容，请妥善保管。本机日历和云端分开保存。</p>
         <button class="outline backup" id="backup"><Icon name="save" /><span>下载整库备份</span></button>
         <p id="backup-progress" role="status" hidden></p>
