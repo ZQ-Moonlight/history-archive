@@ -96,12 +96,12 @@ export async function ownerFetch(path: string, body?: FormData | string, signal?
         headers: { Authorization: "Bearer " + token, ...(typeof body === "string" ? {"Content-Type": "application/json"} : {}) },
     }).catch(error => {
         if (signal?.aborted) throw error;
-        throw new Error("网络未连接或响应超时。请检查网络，核对是否已保存后再试。");
+        throw new Error("网络未连接或响应超时。请检查网络，核对是否已保存后再试。", {cause: 0});
     });
     if (response.status === 401) expire();
     if (!response.ok) {
         const problem = await response.json().catch(() => null);
-        throw new Error(problem?.error || (response.status === 429 ? "今日免费额度已用尽或请求过快，请稍后再试。" : "云端暂时无法处理请求，请稍后重试。"));
+        throw new Error(problem?.error || (response.status === 429 ? "今日免费额度已用尽或请求过快，请稍后再试。" : "云端暂时无法处理请求，请稍后重试。"), {cause: response.status});
     }
     return response;
 }

@@ -1,4 +1,5 @@
 import { api, ownerFetch, signedIn } from "./session";
+import { readPhoto, type ReadOptions } from "./transfer";
 export const base = document.body.dataset.seed!;
 const onlineFile = /^(a|p)-[a-f0-9-]{36}\.(webp|jpg)$/;
 const allowedFile = /^[a-z0-9-]{1,64}\.(webp|jpg)$/;
@@ -11,11 +12,19 @@ export function mediaPath(file: string, small = false) {
     return api + "public/" + variant + file;
 }
 
-export async function imageBlob(source: string) {
-    const res = source.startsWith("private:") ? await ownerFetch(source.slice(8)) :
-        await fetch(source, {credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(30000)});
-    if (!res.ok || !res.headers.get("Content-Type")?.startsWith("image/")) throw new Error("图片还未同步，请稍后重试。");
-    return res.blob();
+export async function imageBlob(source: string, options: ReadOptions = {}) {
+    return readPhoto(async () => {
+        const timeout = AbortSignal.timeout(30000);
+        const signal = options.signal && AbortSignal.any ? AbortSignal.any([options.signal, timeout]) : timeout;
+        const res = source.startsWith("private:") ? await ownerFetch(source.slice(8), undefined, signal) :
+            await fetch(source, {credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal});
+        if (!res.ok || !res.headers.get("Content-Type")?.startsWith("image/")) {
+            throw new Error("图片还未同步，请稍后重试。", {cause:res.status});
+        }
+        const bytes = await res.blob();
+        if (!bytes.size) throw new Error("图片内容为空。", {cause:503});
+        return bytes;
+    }, options);
 }
 
 // A private file is always requested with the in-memory credential. No URLs
@@ -37,7 +46,7 @@ export function setPhoto(image: HTMLImageElement, source: string, download?: HTM
     tasks.set(image, source);
     if (download) download.removeAttribute("href");
     const protectedImage = source.startsWith("private:");
-    if (!protectedImage && !(download && api && source.startsWith(api))) {
+    if (!protectedImage && !(api && source.startsWith(api))) {
         image.src = source;
         if (download) download.href = source;
         return;
@@ -46,7 +55,7 @@ export function setPhoto(image: HTMLImageElement, source: string, download?: HTM
     async function load() {
         pending.delete(image);
         try {
-            const blob = await imageBlob(source);
+            const blob = await imageBlob(source, {current: () => tasks.get(image) === source && (!protectedImage || signedIn())});
             if ((protectedImage && !signedIn()) || tasks.get(image) !== source || !image.isConnected) return;
             const url = URL.createObjectURL(blob);
             image.src = url;
