@@ -6,6 +6,7 @@ import { withBase } from "../lib/paths";
 const documents = await getCollection("documents", ({ data }) => !data.draft);
 const pdfLibrary = await getPdfLibrary();
 const libraryUrl = withBase("/library/");
+const todayUrl = withBase("/today/");
 ---
 
 <!doctype html>
@@ -31,6 +32,7 @@ const libraryUrl = withBase("/library/");
       </a>
       <nav aria-label="主导航">
         <a href={libraryUrl}>资料目录</a>
+        <a href={todayUrl}>历史上的今天</a>
         <a href="#contact">联系</a>
       </nav>
     </header>
@@ -70,7 +72,7 @@ const libraryUrl = withBase("/library/");
 
           <aside class="wing-copy wing-copy--left">
             <b>前言</b>
-            <p>这里收录近现代史、文革资料与电影技术史相关文档。首页保留入口、概况和联系信息。</p>
+            <p>这里收录近现代史、文革资料与电影技术史相关文档。翻开日历，也能按月日查阅图片与史料。</p>
           </aside>
 
           <aside class="wing-copy wing-copy--right">
@@ -112,6 +114,11 @@ const libraryUrl = withBase("/library/");
       </section>
 
       <section class="entry-panel" aria-label="入口">
+        <a class="entry-card entry-card--calendar" href={todayUrl}>
+          <span>历史日历</span>
+          <strong>历史上的今天</strong>
+          <small>按月日查找图文史料，查看临近的纪念日</small>
+        </a>
         <a class="entry-card entry-card--red" href={libraryUrl}>
           <span>资料阅读</span>
           <strong>打开资料目录</strong>
@@ -129,7 +136,7 @@ const libraryUrl = withBase("/library/");
           <div class="contact-head">
             <span class="kicker">CONTACT</span>
             <h2 id="contact-title">联系维护者</h2>
-            <p>这个静态站点没有后台。提交后会在本机生成一封邮件草稿，你可以检查后再发送。</p>
+            <p>填写后会在本机生成一封邮件草稿，你可以检查后再发送。</p>
           </div>
 
           <form class="contact-form" data-contact-form>
@@ -519,7 +526,7 @@ const libraryUrl = withBase("/library/");
 
   .entry-panel {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     padding-bottom: 72px;
   }
@@ -543,6 +550,7 @@ const libraryUrl = withBase("/library/");
   }
 
   .entry-card--red { background: var(--red); }
+  .entry-card--calendar { background: var(--red-dark); }
   .entry-card--blue { background: var(--navy); }
 
   .entry-card span {
@@ -553,7 +561,7 @@ const libraryUrl = withBase("/library/");
 
   .entry-card strong {
     font-family: var(--font-display);
-    font-size: clamp(1.8rem, 4vw, 3.4rem);
+    font-size: clamp(1.5rem, 2.95vw, 2.9rem);
     font-weight: 900;
     line-height: 1.12;
     letter-spacing: 0.04em;
@@ -703,7 +711,8 @@ const libraryUrl = withBase("/library/");
       flex-direction: column;
     }
 
-    nav { flex-wrap: wrap; }
+    nav { flex-wrap: wrap; gap: 9px; }
+    nav a { padding-inline: 8px; font-size: .91rem; }
 
     .plaque {
       width: min(88vw, 520px);

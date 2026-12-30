@@ -1,0 +1,180 @@
+---
+import { withBase } from "../lib/paths";
+import { kinds, weekdays } from "./calendar";
+import Icon from "./Icon.astro";
+import Dialogs from "./Dialogs.astro";
+import Excerpts from "./Excerpts.astro";
+import masthead from "./masthead.webp";
+import "./history.css";
+import "./panels.css";
+import "./excerpts.css";
+import "./online.css";
+const backend = import.meta.env.PUBLIC_HISTORY_API ?? "";
+---
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#f7efda" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="description" content="按月日翻阅近现代史图文、原始出处与临近的纪念日，查看历史事件距今的年数和天数。" />
+        <title>历史上的今天 · 近现代史资料库</title>
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ae231d' d='m16 0 4 11h12l-10 7 4 12-10-7-10 7 4-12-10-7h12Z'/%3E%3C/svg%3E" />
+    </head>
+    <body data-seed={withBase("/calendar/")} data-api={backend}>
+        <header class="site-bar">
+            <div class="wrap bar-inner">
+                <a class="wordmark" href={withBase("/")} title="返回资料库首页">
+                    <span class="seal">史料</span>
+                    <strong>近现代史资料库</strong>
+                </a>
+                <nav aria-label="史料导航">
+                    <a href="#calendar" aria-current="page"><Icon name="calendar" />历史日历</a>
+                    <a href="#archive"><Icon name="archive" />全部史料</a>
+                    <a href="#excerpts" data-owner><Icon name="book" />文艺摘录</a>
+                </nav>
+                <button class="outline" id="sign-in" hidden><Icon name="pen" />站长登录</button>
+                <button class="primary" id="create" data-owner><Icon name="plus" />添加史料</button>
+                <button class="primary" id="clip-create" data-owner hidden><Icon name="pen" />写摘录</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="masthead">
+                <img src={masthead.src} width={masthead.width} height={masthead.height} alt="" fetchpriority="high" />
+                <div class="banner-title">
+                    <div class="ornament" aria-hidden="true">
+                        <i></i><span>★</span><b>★</b><span>★</span><i></i>
+                    </div>
+                    <h1 id="page-title">历史上的今天</h1>
+                    <p><time id="today"></time><span id="weekday"></span><span id="lunar"></span></p>
+                </div>
+            </div>
+
+            <div class="wrap content">
+                <noscript>请开启 JavaScript 来查看历史日历。</noscript>
+                <div class="owner-status" data-owner>
+                    <span id="sync-state" role="status">正在同步…</span>
+                    <button id="quota" class="text-action"><Icon name="save" /><span>空间与备份</span></button>
+                    <button id="sign-out" class="text-action">退出登录</button>
+                </div>
+                <p id="auth-error" class="load-error" hidden role="alert"></p>
+                <div class="load-error" role="alert" hidden id="load-error">
+                    <span></span>
+                    <button class="outline" id="retry">重新读取</button>
+                </div>
+                <div id="calendar-view" class="spread">
+                    <section class="calendar" aria-labelledby="month-label">
+                        <div class="month-band">
+                            <button id="month-switch" aria-expanded="false" aria-controls="month-picker" title="选择年月">
+                                <span id="month-label" aria-live="polite"></span>
+                                <Icon name="down" />
+                            </button>
+                            <div class="month-controls">
+                                <button aria-label="上个月" id="previous" title="上个月"><Icon name="previous" /></button>
+                                <button id="return-today" title="回到今天">今天</button>
+                                <button aria-label="下个月" id="next" title="下个月"><Icon name="next" /></button>
+                            </div>
+                        </div>
+                        <div id="month-picker" hidden>
+                            <div class="year-controls">
+                                <button id="year-back" aria-label="上一年"><Icon name="previous" /></button>
+                                <label><input id="jump-year" aria-label="年份" type="number" min="1000" max="9999" inputmode="numeric" />年</label>
+                                <button id="year-next" aria-label="下一年"><Icon name="next" /></button>
+                            </div>
+                            <div class="months">
+                                {Array.from({ length: 12 }, (_, i) => <button data-month={i + 1}>{i + 1} 月</button>)}
+                            </div>
+                        </div>
+                        <div class="calendar-page">
+                            <div class="weekdays" aria-hidden="true">{weekdays.map(day => <span>{day}</span>)}</div>
+                            <div class="days" id="days" role="group" aria-labelledby="month-label"></div>
+                            <div class="calendar-foot">
+                                <span class="legend"><span aria-hidden="true">★</span>有史料</span>
+                                <span class="selected-summary" id="day-note" aria-live="polite"></span>
+                                <button class="text-action" id="add-to-day" data-owner><Icon name="plus" />记录这天</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="agenda">
+                        <section id="on-day" aria-labelledby="day-heading" hidden>
+                            <div class="section-title">
+                                <span class="pennant" aria-hidden="true">★</span>
+                                <h2 id="day-heading">今日史料</h2>
+                            </div>
+                            <div id="day-entries" class="entries"></div>
+                        </section>
+
+                        <section id="forthcoming" aria-labelledby="soon-heading">
+                            <div class="section-title">
+                                <span class="pennant" aria-hidden="true">★</span>
+                                <h2 id="soon-heading">即将到来</h2>
+                                <button class="text-action more-link" id="more" hidden>查看全部 <Icon name="arrow" /></button>
+                            </div>
+                            <div id="upcoming" class="entries"></div>
+                            <p id="soon-empty" class="empty" hidden>还没有临近的纪念日。</p>
+                        </section>
+                    </div>
+                </div>
+
+                <section id="archive-view" hidden aria-labelledby="all-heading">
+                    <div class="section-title archive-title">
+                        <span class="pennant" aria-hidden="true">★</span>
+                        <h2 id="all-heading" tabindex="-1">全部史料</h2>
+                        <span id="count" aria-live="polite"></span>
+                        <button class="text-action" id="trash" data-owner aria-pressed="false"><Icon name="bin" /><span>回收站</span></button>
+                    </div>
+                    <div class="search-bar">
+                        <label class="find"><Icon name="search" />
+                            <input type="search" id="search" aria-label="搜索史料" placeholder="搜索标题、日期、图注或出处" />
+                        </label>
+                        <select id="collection" aria-label="筛选来源">
+                            <option value="">全部来源</option>
+                            <option value="own">个人收录</option>
+                            <option value="wiki">维基资料</option>
+                        </select>
+                        <select id="filter" aria-label="筛选类型">
+                            <option value="">全部类型</option>
+                            {kinds.map(kind => <option>{kind}</option>)}
+                            <option data-owner disabled>摘录</option>
+                        </select>
+                        <select id="order" aria-label="史料排序">
+                            <option value="calendar">按月日排列</option>
+                            <option value="history">按历史年代</option>
+                            <option value="upcoming">即将到来</option>
+                        </select>
+                    </div>
+                    <div id="results" class="entries"></div>
+                    <p class="empty" id="no-results" hidden></p>
+                </section>
+                <Excerpts />
+            </div>
+        </main>
+
+        <footer class="wrap colophon">
+            <a href={withBase("/library/")}><Icon name="archive" />资料目录</a>
+            <span aria-hidden="true">★</span>
+            <button id="local-info"><Icon name="info" />关于日历</button>
+        </footer>
+        <div class="toast" id="notice" role="status" aria-live="polite"></div>
+
+        <template id="entry-template">
+            <button class="entry">
+                <span class="print"><img alt="" loading="lazy" /><span class="monogram" hidden></span></span>
+                <span class="entry-copy">
+                    <span class="entry-meta"><span class="entry-date"></span><span class="entry-kind"></span></span>
+                    <strong class="entry-title"></strong>
+                    <span class="entry-caption"></span>
+                </span>
+                <span class="countdown"><span>还有</span><b></b><span>天</span></span>
+                <span class="open-arrow"><Icon name="next" /></span>
+            </button>
+        </template>
+        <Dialogs />
+        <script>
+            import "./app";
+        </script>
+    </body>
+</html>

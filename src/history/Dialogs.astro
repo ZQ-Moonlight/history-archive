@@ -1,0 +1,157 @@
+---
+import { kinds, limits } from "./calendar";
+import Icon from "./Icon.astro";
+---
+<dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-head">
+        <span class="eyebrow"><span aria-hidden="true">★</span> 史料详情</span>
+        <button class="icon-button" data-close aria-label="关闭详情"><Icon name="close" /></button>
+    </div>
+    <div class="reader">
+        <div class="plate">
+            <button id="full-image">
+                <img id="picture" alt="" />
+                <span><Icon name="enlarge" /><span id="view-label">查看大图</span></span>
+            </button>
+            <div class="picture-controls">
+                <button data-slide="-1" aria-label="上一张"><Icon name="previous" /></button>
+                <span id="photo-index"></span>
+                <button data-slide="1" aria-label="下一张"><Icon name="next" /></button>
+            </div>
+            <div class="image-credit" hidden>
+                <p id="caption"></p>
+                <p id="image-note"></p>
+                <p id="credit"></p>
+            </div>
+        </div>
+        <article class="reading">
+            <p class="detail-meta"><span id="detail-date"></span><span class="entry-kind" id="detail-kind"></span></p>
+            <h2 id="detail-title"></h2>
+            <div class="distance-block">
+                <p id="elapsed">
+                    <span>距今已满 <b id="years"></b> 年</span>
+                    <span>共 <b id="total-days"></b> 天</span>
+                </p>
+                <p id="unknown-year" hidden>年份待考，暂不计算距今时长。</p>
+                <p id="next-date"></p>
+            </div>
+            <p id="detail-note"></p>
+            <p class="source" id="source-block"><span>出处</span><span id="detail-source"></span></p>
+            <div id="references"></div>
+            <div class="detail-tools">
+                <button class="outline" id="locate"><Icon name="calendar" />在日历中查看</button>
+                <button class="primary" id="edit" data-owner><Icon name="pen" />编辑史料</button>
+                <button class="primary" id="restore" data-owner hidden>恢复史料</button>
+            </div>
+            <p id="detail-error" class="error" role="alert" hidden></p>
+        </article>
+    </div>
+</dialog>
+
+<dialog id="viewer" aria-label="大图">
+    <div class="viewer-bar">
+        <div class="viewer-pages">
+            <button data-slide="-1" aria-label="上一张大图"><Icon name="previous" /></button>
+            <span id="viewer-index" aria-live="polite"></span>
+            <button data-slide="1" aria-label="下一张大图"><Icon name="next" /></button>
+        </div>
+        <button id="zoom"><Icon name="enlarge" /><span>放大</span></button>
+        <a id="download" download><Icon name="save" /><span id="download-label">保存图片</span></a>
+        <button data-close aria-label="关闭大图"><Icon name="close" /></button>
+    </div>
+    <div class="viewer-canvas"><img id="viewer-image" alt="" /></div>
+</dialog>
+
+<dialog id="editor" data-owner aria-labelledby="editor-title">
+    <div class="dialog-head">
+        <h2 id="editor-title">添加史料</h2>
+        <button class="icon-button" data-close aria-label="关闭编辑"><Icon name="close" /></button>
+    </div>
+    <form id="record-form">
+        <p class="publication-note"><strong>公开史料</strong>保存后，图片、图注和文字对任何人可见。个人笔记请写在「文艺摘录」。</p>
+        <div class="edit-columns">
+            <div class="image-fields">
+                <label class="field-label" for="files">资料图片<span>至少 1 张</span></label>
+                <div class="upload" id="drop-zone">
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="files" multiple hidden />
+                    <button type="button" id="browse">
+                        <Icon name="picture" />
+                        <strong>选择图片或拖到这里</strong>
+                        <small>也可以直接粘贴截图</small>
+                    </button>
+                    <ul id="previews" aria-label="已选图片"></ul>
+                </div>
+                <p class="hint">最多 {limits.images} 张，每张不超过 {limits.fileMB} MB。上传时压缩为静态图片，原件请另存。点选缩略图设为封面。</p>
+                <label class="cover-field" hidden>封面取景
+                    <select name="coverPosition" id="position">
+                        <option value="0">上部</option>
+                        <option value="50" selected>居中</option>
+                        <option value="100">下部</option>
+                    </select>
+                    <span class="cover-sample"><img alt="封面预览" /></span>
+                </label>
+                <details id="image-notes" hidden>
+                    <summary>逐张写图注<span>选填</span></summary>
+                    <div id="note-fields"></div>
+                </details>
+            </div>
+            <div class="text-fields">
+                <label>标题
+                    <input name="title" required maxlength="120" placeholder="这一天发生了什么？" autofocus />
+                </label>
+                <div class="date-inputs">
+                    <label>年份<span>可留空</span><input name="year" inputmode="numeric" maxlength="4" pattern="[1-9][0-9]{3}" placeholder="如 1919" /></label>
+                    <label>月<select name="month">
+                        {Array.from({ length: 12 }, (_, i) => <option value={i + 1}>{i + 1} 月</option>)}
+                    </select></label>
+                    <label>日<select name="day">
+                        {Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1} 日</option>)}
+                    </select></label>
+                    <label>类型<select name="kind">
+                        {kinds.map(kind => <option>{kind}</option>)}
+                    </select></label>
+                </div>
+                <label>史料说明<span>公开 · 选填</span>
+                    <textarea name="note" maxlength="10000" rows="4" placeholder="写下事件的经过、原文或相关背景"></textarea>
+                </label>
+                <label>出处<span>选填</span>
+                    <input name="source" maxlength="1000" placeholder="如报刊名、书名、页码或网址" />
+                </label>
+                <label class="check"><input type="checkbox" name="remind" checked />在「即将到来」中显示这个日子</label>
+            </div>
+        </div>
+        <p id="edit-error" class="error" role="alert" hidden></p>
+        <div class="dialog-foot">
+            <button class="text-action" type="button" id="remove" hidden><Icon name="bin" />移入回收站</button>
+            <button type="button" data-close class="outline">取消</button>
+            <button class="primary" id="submit" type="submit"><Icon name="check" /><span>公开保存</span></button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="confirm" class="small-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-note"></p>
+    <form method="dialog" class="dialog-foot">
+        <button class="outline" value="cancel" autofocus>取消</button>
+        <button class="primary" value="yes" id="confirm-action"></button>
+    </form>
+</dialog>
+
+<dialog id="storage-info" class="small-dialog" aria-labelledby="storage-title">
+    <div class="dialog-head">
+        <h2 id="storage-title">关于日历</h2>
+        <button class="icon-button" data-close aria-label="关闭说明"><Icon name="close" /></button>
+    </div>
+    <p>日期按北京时间计算。红星标出有史料的日子。点开条目，可以查看完整年数、总天数和下一次纪念日。2 月 29 日只在闰年出现。</p>
+    <p>图片为便于阅读而缩放或转码。维基资料保留作者、许可和原图链接，点击「图片来源」可查阅原件与使用条件。同期配图请结合图注阅读。</p>
+    <section data-owner aria-label="云端空间与备份">
+        <h3>云端空间与备份</h3>
+        <progress id="capacity" value="0" max="100" aria-label="已使用的图片空间"></progress>
+        <p id="usage" role="status">正在读取用量…</p>
+        <p>史料公开，文艺摘录仅本人可见。新图片压缩后存入 Cloudflare KV，文字与画线存入 D1。回收站也占用空间。账号的免费额度与其他项目共享，图片同步可能需要一分钟。</p>
+        <p>下载包含公开史料、私人摘录、回收站与配图的 ZIP。备份含私人内容，请妥善保管。本机日历和云端分开保存。</p>
+        <button class="outline backup" id="backup"><Icon name="save" /><span>下载整库备份</span></button>
+        <p id="backup-progress" role="status" hidden></p>
+    </section>
+</dialog>

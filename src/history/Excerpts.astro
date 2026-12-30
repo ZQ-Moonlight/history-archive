@@ -1,0 +1,130 @@
+---
+import Icon from "./Icon.astro";
+import { clipLimits } from "./excerpt";
+---
+<section id="excerpt-view" data-owner hidden aria-label="文艺摘录本">
+    <aside class="clip-index" aria-labelledby="clip-index-title">
+        <div class="section-title">
+            <span class="pennant" aria-hidden="true">★</span>
+            <h2 id="clip-index-title">摘录目录</h2>
+            <span id="clip-count" aria-live="polite"></span>
+            <button class="text-action" id="clip-index-toggle" aria-controls="clip-contents" aria-expanded="false"><Icon name="search" /><span>展开</span></button>
+            <button class="text-action" id="clip-trash" aria-pressed="false"><Icon name="bin" /><span>回收站</span></button>
+        </div>
+        <div id="clip-contents">
+            <label class="find"><Icon name="search" />
+                <input type="search" id="clip-search" aria-label="搜索摘录" placeholder="搜索原文、作者、笔记或标签" />
+            </label>
+            <div id="clip-tags" aria-label="按标签筛选"></div>
+            <div id="clip-list" aria-label="摘录列表"></div>
+            <div class="clip-shortcuts">
+                <button id="paste-hint"><Icon name="plus" />粘贴文字、网址或截图 <kbd>Ctrl + V</kbd></button>
+                <details>
+                    <summary>从其他网页划词摘录</summary>
+                    <p>把下面的「摘到日历」拖到浏览器书签栏。阅读时选中文字，点击书签即可带上选段、标题和网址。</p>
+                    <a id="clip-bookmark" draggable="true" title="拖动到浏览器的书签栏"><Icon name="book" />摘到日历</a>
+                    <p>保存前请核对原文与链接。手机上也可复制文字或截图，回到这里粘贴。</p>
+                </details>
+            </div>
+        </div>
+        <p id="clip-none" aria-live="polite" hidden></p>
+    </aside>
+    <div class="clip-page" id="clip-page">
+        <article id="clip-reader" aria-labelledby="clip-heading" hidden>
+            <div class="clip-byline">
+                <span id="clip-by-author"></span>
+                <a id="clip-by-date" title="在历史日历中查看"><Icon name="calendar" /><span></span></a>
+                <span id="clip-years"></span>
+                <div class="clip-actions">
+                    <button class="text-action" id="clip-copy" title="复制原文及出处"><Icon name="copy" /><span>复制摘录</span></button>
+                    <button class="text-action" id="clip-edit"><Icon name="pen" />编辑</button>
+                    <button class="text-action" id="clip-restore" hidden>恢复摘录</button>
+                </div>
+            </div>
+            <h2 id="clip-heading" tabindex="-1"></h2>
+            <div id="clip-topics"></div>
+            <blockquote id="clip-prose"></blockquote>
+            <div id="clip-selection" role="group" aria-label="选段操作" hidden>
+                <button type="button" id="clip-highlight" title="在编辑页确认并保存画线"><Icon name="line" />画线</button>
+                <button type="button" id="clip-copy-part"><Icon name="copy" />复制选段</button>
+            </div>
+            <div id="clip-gallery"></div>
+            <div class="clip-provenance">
+                <p id="clip-source"></p>
+                <a id="clip-link" target="_blank" rel="noopener noreferrer"><Icon name="link" />查看原网页 ↗</a>
+            </div>
+            <div id="clip-thoughts" hidden>
+                <h3>我的笔记</h3>
+                <p></p>
+            </div>
+            <div class="clip-colophon">
+                <span id="clip-collected"></span>
+                <button id="clip-note-action" class="text-action"><Icon name="pen" /><span>写笔记</span></button>
+            </div>
+            <p id="clip-reader-error" class="error" role="alert" hidden></p>
+        </article>
+        <div id="clip-empty" hidden>
+            <Icon name="book" />
+            <h2>写下第一则摘录</h2>
+            <p>可以只留一句话、一张图片或一个链接。</p>
+            <button class="outline" id="clip-first"><Icon name="pen" />写摘录</button>
+        </div>
+    </div>
+</section>
+<dialog id="clip-editor" data-owner aria-labelledby="clip-editor-title">
+    <div class="dialog-head">
+        <h2 id="clip-editor-title">写摘录</h2>
+        <button class="icon-button" data-close aria-label="关闭摘录编辑"><Icon name="close" /></button>
+    </div>
+    <form id="clip-form">
+        <p class="publication-note private"><strong>仅本人可见</strong>摘录、画线、图片与笔记只在登录后显示。图片会压缩为静态图。</p>
+        <div class="clip-columns">
+            <div class="clip-content">
+                <div class="clip-label">
+                    <label for="quote-text">摘录原文</label>
+                    <button type="button" class="text-action" id="clip-mark" title="选中原文里的句子，点这里画线"><Icon name="line" />选中文字画线</button>
+                </div>
+                <textarea name="quote" id="quote-text" maxlength={clipLimits.quote} autofocus rows="7"
+                    placeholder="直接粘贴文字、文库链接或截图。也可以只存一张图片。" spellcheck="false"></textarea>
+                <ul id="clip-marks" aria-label="已画线的原文"></ul>
+                <div id="clip-attachments"></div>
+                <input id="clip-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden multiple />
+                <button type="button" class="clip-upload" id="clip-browse">
+                    <Icon name="picture" />添加图片，也可拖入或粘贴
+                </button>
+                <label>我的笔记
+                    <textarea name="note" rows="3" maxlength={clipLimits.note} placeholder="记下为什么想留住这段话"></textarea>
+                </label>
+            </div>
+            <div class="clip-meta">
+                <label>原文链接
+                    <input name="url" type="url" maxlength={clipLimits.url} placeholder="粘贴网址，文库文章可自动读取" autocomplete="off" />
+                </label>
+                <div class="clip-import-tools">
+                    <span id="clip-import-status" role="status"></span>
+                    <button class="text-action" type="button" id="clip-import" hidden>读取原文</button>
+                </div>
+                <p id="clip-existing" hidden></p>
+                <label>篇名<input name="title" maxlength={clipLimits.title} placeholder="留空时取原文首行" /></label>
+                <div class="clip-pair">
+                    <label>作者<input name="author" maxlength={clipLimits.author} placeholder="可留空" /></label>
+                    <label>原文日期<input name="date" type="date" min="1000-01-01" /></label>
+                </div>
+                <label>出处<input name="source" maxlength={clipLimits.source} placeholder="书名、版本或页码" /></label>
+                <label>标签<input name="tags" maxlength="1024" placeholder="如 文艺批示、电影、曲艺" /></label>
+                <div id="clip-suggestions" aria-label="常用标签"></div>
+                <p class="clip-help" id="clip-date-hint">填原文日期后，在历史日历中标记。日期不详可以留空。</p>
+                <label class="clip-remind" hidden><input type="checkbox" name="remind" />在「即将到来」里显示</label>
+            </div>
+        </div>
+        <div id="clip-save-bar">
+            <p id="clip-error" role="alert" class="error" hidden></p>
+            <div class="dialog-foot">
+                <button type="button" class="text-action" id="clip-remove" hidden><Icon name="bin" />移入回收站</button>
+                <span id="clip-save-hint">私人云端 · Ctrl + Enter 保存</span>
+                <button type="button" data-close class="outline">取消</button>
+                <button type="submit" class="primary" id="clip-submit"><Icon name="check" /><span>保存摘录</span></button>
+            </div>
+        </div>
+    </form>
+</dialog>
